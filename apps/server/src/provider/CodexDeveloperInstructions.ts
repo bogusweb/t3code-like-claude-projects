@@ -1,6 +1,11 @@
 import type { AgentFeedbackMode } from "@t3tools/contracts";
 import type { V2TurnStartParams__AdditionalContextEntry } from "effect-codex-app-server/schema";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import type { ProviderAdapterV2RuntimePolicy } from "@t3tools/provider-core/server/ProviderAdapter";
+import {
+  buildProjectInstructions,
+  buildRuntimeInstructions,
+  splitByUtf8Bytes,
+} from "@t3tools/provider-core/server/runtimeInstructions";
 
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
@@ -36,6 +41,26 @@ export interface CodexRuntimeInfo {
   readonly model: string;
   readonly modelName?: string | undefined;
   readonly reasoningEffort?: string | undefined;
+}
+
+// Below the per-entry cap, leaving room for the bytes Codex wraps each entry in.
+const CODEX_PROJECT_CONTEXT_ENTRY_MAX_BYTES = CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES - 400;
+
+/**
+ * The project block as numbered entries, since instructions run past one entry's cap. Its own
+ * entries, like the folder list, so it reaches the model without T3 Code's MCP tools too.
+ */
+export function buildCodexProjectContext(
+  runtimePolicy: Pick<ProviderAdapterV2RuntimePolicy, "project">,
+): Record<string, V2TurnStartParams__AdditionalContextEntry> | undefined {
+  const block = buildProjectInstructions(runtimePolicy);
+  if (block === "") return undefined;
+  return Object.fromEntries(
+    splitByUtf8Bytes(block, CODEX_PROJECT_CONTEXT_ENTRY_MAX_BYTES).map((piece, index) => [
+      `t3_project_instructions_${String(index + 1).padStart(2, "0")}`,
+      { kind: "application" as const, value: piece },
+    ]),
+  );
 }
 
 /** Keep this outside collaboration mode; model-catalog mode text overrides client developer_instructions. */

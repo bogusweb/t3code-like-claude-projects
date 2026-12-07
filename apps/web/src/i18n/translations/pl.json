@@ -24671,5 +24671,14 @@
   "b04d07a7e53f477b": "Model OpenRouter, który transkrybuje Twoje dyktowanie.",
   "e7099a2abf7a2773": "tts text to speech synteza mowy czytanie na głos czytaj mów głos odtwarzanie Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Obserwowanie pull requestów ", ["references"]],
-  "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska."
+  "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska.",
+  "a471e52012f00986": "Instrukcje projektu",
+  "e04d8b3958bda58b": "Każdy wątek tego projektu dostaje te instrukcje w następnej turze, obok AGENTS.md i CLAUDE.md repozytorium.",
+  "e16ab9bcf037d0a9": "Nie udało się zapisać instrukcji.",
+  "4ac8688d60544319": ["Nie udało się wczytać instrukcji: ", ["error"]],
+  "39344e7b8645ae30": "Na przykład: twórz gałęzie od develop, pisz commity po polsku, pytaj przed uruchomieniem migracji.",
+  "55d66aadbbbda297": [["count"], " / ", ["limit"], " znaków"],
+  "86e491ba424769d9": ["Zapisane w ", ["path"]],
+  "0e0c43a47615910e": "Plik na dysku jest dłuższy niż limit, więc widać tylko jego początek. Zapis zachowa tylko to, co widać.",
+  "b3339546b8aee814": "instrukcje prompt reguły kontekst agenci claude pamięć dom instructions rules"
 }
