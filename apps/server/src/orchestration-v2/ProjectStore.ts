@@ -8,6 +8,7 @@ import {
   ProjectScript,
   ProjectTrackedFolders,
   ThreadEnvMode,
+  ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
@@ -45,6 +46,8 @@ export const ProjectRow = Schema.Struct({
   trackedFolders: ProjectTrackedFolders,
   pinnedAt: Schema.NullOr(IsoDateTime),
   archivedAt: Schema.NullOr(IsoDateTime),
+  coordinatorThreadId: Schema.NullOr(ThreadId),
+  goal: Schema.NullOr(Schema.String),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   deletedAt: Schema.NullOr(IsoDateTime),
@@ -77,6 +80,8 @@ function toShell(row: ProjectRow): OrchestrationProjectShell {
     trackedFolders: row.trackedFolders,
     pinnedAt: row.pinnedAt,
     archivedAt: row.archivedAt,
+    coordinatorThreadId: row.coordinatorThreadId,
+    goal: row.goal,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -139,6 +144,16 @@ export const make = Effect.gen(function* () {
         tracked_folders_json AS "trackedFolders",
         pinned_at AS "pinnedAt",
         archived_at AS "archivedAt",
+        -- Deleting the coordinator thread clears the link; the next project update persists that.
+        CASE
+          WHEN EXISTS (
+            SELECT 1 FROM orchestration_v2_projection_threads AS thread
+            WHERE thread.thread_id = projection_projects.coordinator_thread_id
+              AND thread.deleted_at IS NULL
+          )
+            THEN coordinator_thread_id
+        END AS "coordinatorThreadId",
+        goal,
         created_at AS "createdAt",
         updated_at AS "updatedAt",
         deleted_at AS "deletedAt"
@@ -176,6 +191,8 @@ export const make = Effect.gen(function* () {
             tracked_folders_json,
             pinned_at,
             archived_at,
+            coordinator_thread_id,
+            goal,
             created_at,
             updated_at,
             deleted_at
@@ -194,6 +211,8 @@ export const make = Effect.gen(function* () {
             ${encoded.trackedFolders},
             ${encoded.pinnedAt},
             ${encoded.archivedAt},
+            ${encoded.coordinatorThreadId},
+            ${encoded.goal},
             ${encoded.createdAt},
             ${encoded.updatedAt},
             ${encoded.deletedAt}
@@ -216,6 +235,8 @@ export const make = Effect.gen(function* () {
             tracked_folders_json = excluded.tracked_folders_json,
             pinned_at = excluded.pinned_at,
             archived_at = excluded.archived_at,
+            coordinator_thread_id = excluded.coordinator_thread_id,
+            goal = excluded.goal,
             created_at = excluded.created_at,
             updated_at = excluded.updated_at,
             deleted_at = excluded.deleted_at
@@ -283,6 +304,8 @@ export const make = Effect.gen(function* () {
           trackedFolders: payload.trackedFolders ?? [],
           pinnedAt: null,
           archivedAt: null,
+          coordinatorThreadId: null,
+          goal: null,
           createdAt: payload.createdAt,
           updatedAt: payload.updatedAt,
           deletedAt: null,
@@ -316,6 +339,10 @@ export const make = Effect.gen(function* () {
         ...(payload.trackedFolders === undefined ? {} : { trackedFolders: payload.trackedFolders }),
         ...(payload.pinnedAt === undefined ? {} : { pinnedAt: payload.pinnedAt }),
         ...(payload.archivedAt === undefined ? {} : { archivedAt: payload.archivedAt }),
+        ...(payload.coordinatorThreadId === undefined
+          ? {}
+          : { coordinatorThreadId: payload.coordinatorThreadId }),
+        ...(payload.goal === undefined ? {} : { goal: payload.goal }),
         updatedAt: payload.updatedAt,
       }).pipe(mapError("apply"));
     },

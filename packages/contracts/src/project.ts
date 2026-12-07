@@ -22,6 +22,10 @@ const PROJECT_SEARCH_ENTRIES_MAX_LIMIT = 200;
 const PROJECT_SEARCH_CONTENTS_MAX_LIMIT = 500;
 export const PROJECT_SEARCH_CONTENTS_QUERY_MAX_LENGTH = 256;
 const PROJECT_FILE_PATH_MAX_LENGTH = 4096;
+export const PROJECT_GOAL_MAX_LENGTH = 500;
+
+// Synced with every project shell, so it stays a short statement, not a document.
+export const ProjectGoal = TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_GOAL_MAX_LENGTH));
 
 export const ProjectScriptIcon = Schema.Literals([
   "play",
@@ -194,6 +198,8 @@ export const Project = Schema.Struct({
   trackedFolders: Schema.optional(ProjectTrackedFolders),
   pinnedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
   archivedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
+  coordinatorThreadId: Schema.optional(Schema.NullOr(ThreadId)),
+  goal: Schema.optional(Schema.NullOr(ProjectGoal)),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   deletedAt: Schema.NullOr(IsoDateTime),
@@ -236,6 +242,12 @@ export const ProjectUpdatePayload = Schema.Struct({
       description: "Threads and files are kept.",
     }),
   ),
+  coordinatorThreadId: Schema.optional(
+    Schema.NullOr(ThreadId).annotate({
+      description: "Top-level thread of this project that coordinates its work. Null clears it.",
+    }),
+  ),
+  goal: Schema.optional(Schema.NullOr(ProjectGoal)),
 });
 export type ProjectUpdatePayload = typeof ProjectUpdatePayload.Type;
 
