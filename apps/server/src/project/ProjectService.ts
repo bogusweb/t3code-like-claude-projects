@@ -1,5 +1,6 @@
 import {
   CommandId,
+  isListedThreadLineage,
   type OrchestrationProjectShell,
   PROJECT_TRACKED_FOLDERS_MAX,
   ProjectId,
@@ -234,6 +235,8 @@ export const make = Effect.gen(function* () {
     trackedFolders: row.trackedFolders,
     pinnedAt: row.pinnedAt,
     archivedAt: row.archivedAt,
+    coordinatorThreadId: row.coordinatorThreadId,
+    goal: row.goal,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
@@ -685,6 +688,23 @@ export const make = Effect.gen(function* () {
       if (workspaceRoot !== previousRoot) {
         yield* rejectWorktreeContainer(input.projectId, workspaceRoot);
       }
+      if (input.coordinatorThreadId != null) {
+        const coordinator = yield* threadProjections
+          .getThreadRecords(input.coordinatorThreadId, [])
+          .pipe(Effect.option);
+        const thread = Option.getOrUndefined(coordinator)?.thread;
+        if (
+          thread === undefined ||
+          thread.deletedAt !== null ||
+          thread.projectId !== input.projectId ||
+          !isListedThreadLineage(thread.lineage)
+        ) {
+          return yield* new ProjectInvalidError({
+            projectId: input.projectId,
+            detail: "The coordinator must be a top-level thread of this project.",
+          });
+        }
+      }
       const command = {
         type: "project.meta.update",
         commandId: input.commandId,
@@ -703,6 +723,10 @@ export const make = Effect.gen(function* () {
         ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
         ...(input.pinned === undefined ? {} : { pinned: input.pinned }),
         ...(input.archived === undefined ? {} : { archived: input.archived }),
+        ...(input.coordinatorThreadId === undefined
+          ? {}
+          : { coordinatorThreadId: input.coordinatorThreadId }),
+        ...(input.goal === undefined ? {} : { goal: input.goal }),
       } as const;
       // Checked against the row under the lock: an update that ran meanwhile may have moved the
       // project's folder or changed what it tracks.
