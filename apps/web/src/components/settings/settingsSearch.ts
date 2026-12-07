@@ -1451,6 +1451,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("commands scripts setup run dev server checkout worktree t3.json import")],
   },
   {
+    id: "project-instructions",
+    title: msg("Project instructions"),
+    to: "/settings/projects",
+    searchTerms: [msg("instructions prompt rules context agents claude memory home")],
+  },
+  {
     id: "project-repositories",
     title: msg("Repositories"),
     to: "/settings/projects",

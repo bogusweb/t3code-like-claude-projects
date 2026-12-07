@@ -62,6 +62,13 @@ export const ProviderAdapterV2RuntimeWorkspace = Schema.Struct({
 });
 export type ProviderAdapterV2RuntimeWorkspace = typeof ProviderAdapterV2RuntimeWorkspace.Type;
 
+export const ProviderAdapterV2RuntimeProject = Schema.Struct({
+  /** The project home, outside every repository; also one of `workspace.extraRoots`. */
+  home: Schema.String,
+  instructions: Schema.String,
+});
+export type ProviderAdapterV2RuntimeProject = typeof ProviderAdapterV2RuntimeProject.Type;
+
 export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
@@ -74,6 +81,11 @@ export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
    */
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterV2RuntimeWorkspace),
+  /**
+   * The project's context, while the project has instructions. It is part of the thread's load
+   * key, so a change reloads the provider thread: keep only rarely changing text here.
+   */
+  project: Schema.optional(ProviderAdapterV2RuntimeProject),
 });
 export type ProviderAdapterV2RuntimePolicy = typeof ProviderAdapterV2RuntimePolicy.Type;
 

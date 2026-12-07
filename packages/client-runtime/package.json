@@ -444,6 +444,10 @@
       "types": "./src/state/shell.ts",
       "default": "./src/state/shell.ts"
     },
+    "./state/project-instructions": {
+      "types": "./src/state/projectInstructions.ts",
+      "default": "./src/state/projectInstructions.ts"
+    },
     "./state/issue-trackers": {
       "types": "./src/state/issueTrackers.ts",
       "default": "./src/state/issueTrackers.ts"
