@@ -51,8 +51,14 @@ import {
 import { projectComposerContextForProvider } from "@t3tools/shared/composerContextReferences";
 import { THEME_GUIDE } from "@t3tools/shared/themeCss";
 import { formatThreadLink } from "@t3tools/shared/threadLinks";
-import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
-import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
+import {
+  buildCodexAdditionalContext,
+  buildCodexProjectContext,
+} from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
+import {
+  buildProjectInstructions,
+  PULL_REQUEST_LINKING_INSTRUCTIONS,
+} from "@t3tools/provider-core/server/runtimeInstructions";
 import { makeSideChatContext } from "../../apps/server/src/orchestration-v2/ContextHandoffService.ts";
 import { withInlineContext } from "../../apps/server/src/orchestration-v2/ContextHandoffDelivery.ts";
 import { AttachmentToolkit } from "../../apps/server/src/mcp/toolkits/attachment/tools.ts";
@@ -359,6 +365,8 @@ export const McpToolUseCase = Schema.Struct({
     /** delegate_task `role` for a delegated child. T3 builds the child's first message from it. */
     delegateRole: Schema.optional(OrchestratorMcpTaskRole),
     context: Schema.optional(Schema.String),
+    /** The thread's project has instructions: T3 adds its project block to the agent's text. */
+    project: Schema.optional(Schema.Struct({ instructions: Schema.String })),
     priorTurns: Schema.optional(
       Schema.Array(
         Schema.Struct({
@@ -1038,6 +1046,30 @@ type Sample = {
 
 const SHELL_TOOLS = new Set(["Bash", "Read", "Edit", "Write", "WebFetch"]);
 
+/** The thread's project block, through each harness's own channel as T3 sends it. */
+const withProjectContext = (base: Base, project: McpToolUseCase["setup"]["project"]): Base => {
+  if (project === undefined) return base;
+  const runtimePolicy = { project: { home: "/home/user/.t3/projects/project-app", ...project } };
+  if (base.codex) {
+    const entries = Object.entries(buildCodexProjectContext(runtimePolicy) ?? {});
+    return {
+      ...base,
+      codex: {
+        ...base.codex,
+        input: [
+          ...base.codex.input,
+          ...entries.map(([key, entry]) => ({
+            type: "message",
+            role: "developer",
+            content: [{ type: "input_text", text: `<${key}>${entry.value}</${key}>` }],
+          })),
+        ],
+      },
+    };
+  }
+  return { ...base, system: [...base.system, text(buildProjectInstructions(runtimePolicy))] };
+};
+
 export const makeSample = (testCase: McpToolUseCase, base: Base): Sample => {
   const prior = testCase.setup.priorTurns ?? [];
   const priorCalls = prior.flatMap((turn) => turn.toolCalls ?? []);
@@ -1066,7 +1098,7 @@ export const makeSample = (testCase: McpToolUseCase, base: Base): Sample => {
     .map(({ tool, input, result }) => ({ tool, input, output: valueText(result) }));
   return {
     testCase,
-    base,
+    base: withProjectContext(base, testCase.setup.project),
     tools: [...base.nativeTools],
     repo: testCase.setup.world?.repo ?? "acme/app",
     shell,
