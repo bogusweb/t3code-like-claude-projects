@@ -87,7 +87,7 @@ describe("buildRuntimeInstructions", () => {
     assert.isBelow(new TextEncoder().encode(block).length, 4000);
   });
 
-  it("adds the project block only for a project with instructions, which cannot close it", () => {
+  it("adds the project block to every project thread, and instructions cannot close it", () => {
     const base = {
       runtimeMode: "full-access",
       interactionMode: "default",
@@ -95,13 +95,13 @@ describe("buildRuntimeInstructions", () => {
     } as const;
     const single = buildRuntimeInstructions({ harness: "Claude" });
     assert.equal(buildRuntimeInstructions({ harness: "Claude", runtimePolicy: base }), single);
-    assert.equal(
-      buildRuntimeInstructions({
-        harness: "Claude",
-        runtimePolicy: { ...base, project: { home: "/state/projects/p1", instructions: " \n" } },
-      }),
-      single,
-    );
+    const withoutInstructions = buildRuntimeInstructions({
+      harness: "Claude",
+      runtimePolicy: { ...base, project: { home: "/state/projects/p1", instructions: " \n" } },
+    }).slice(single.length + 2);
+    assert.isTrue(withoutInstructions.startsWith("<project_context>\n"));
+    assert.include(withoutInstructions, "t3_project_context");
+    assert.notInclude(withoutInstructions, "<project_instructions>");
 
     const withProject = buildRuntimeInstructions({
       harness: "Claude",

@@ -2,6 +2,8 @@ import {
   PROJECT_INSTRUCTIONS_MAX_LENGTH,
   ProjectContextError,
   type ProjectId,
+  type ProjectFile,
+  type ProjectFileList,
   type ProjectInstructions,
 } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -16,6 +18,10 @@ import * as ServerConfig from "../config.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 
 const PROJECT_INSTRUCTIONS_FILE_NAME = "INSTRUCTIONS.md";
+const PROJECT_MEMORY_FOLDER = "memory";
+const PROJECT_FILES_FOLDER = "files";
+// Settings lists files to open them, not to browse a dump of thousands.
+const PROJECT_FILES_LIST_LIMIT = 500;
 
 /** What a thread of the project is given at the start of each turn. */
 export interface ProjectRuntimeContext {
@@ -25,7 +31,7 @@ export interface ProjectRuntimeContext {
 
 /**
  * A project's home: a folder outside every repository with the project's instructions, memory
- * and files. It is made on the first write and removed only with the project record.
+ * and files. A thread of the project makes it at its first turn; it goes only with the project record.
  */
 export class ProjectHome extends Context.Service<
   ProjectHome,
@@ -34,16 +40,22 @@ export class ProjectHome extends Context.Service<
     readonly readInstructions: (
       projectId: ProjectId,
     ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
-    /** Empty text removes the file, so the project's threads get no project block again. */
+    /** Empty text removes the file, so the project's threads get no project instructions again. */
     readonly writeInstructions: (
       projectId: ProjectId,
       text: string,
     ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
-    /** Undefined while the project has nothing for its threads. */
+    /** Makes the home, so every thread of the project can write its memory and files there. */
     readonly runtimeContext: (
       projectId: ProjectId,
-    ) => Effect.Effect<ProjectRuntimeContext | undefined, ProjectContextError>;
+    ) => Effect.Effect<ProjectRuntimeContext, ProjectContextError>;
     readonly remove: (projectId: ProjectId) => Effect.Effect<void, ProjectContextError>;
+    /** The home of a project that exists, for an operation on what it holds. */
+    readonly resolveHome: (
+      projectId: ProjectId,
+      operation: ProjectContextError["operation"],
+    ) => Effect.Effect<string, ProjectContextError>;
+    readonly listFiles: (projectId: ProjectId) => Effect.Effect<ProjectFileList, ProjectContextError>;
   }
 >()("t3/project/ProjectHome") {}
 
@@ -139,8 +151,17 @@ const make = Effect.gen(function* () {
 
   const runtimeContext = Effect.fn("ProjectHome.runtimeContext")(function* (projectId: ProjectId) {
     const home = yield* homeOf(projectId, "read");
+    // Providers grant only folders that exist, and agents write straight into these two.
+    for (const folder of [PROJECT_MEMORY_FOLDER, PROJECT_FILES_FOLDER]) {
+      yield* fileSystem
+        .makeDirectory(path.join(home, folder), { recursive: true })
+        .pipe(
+          Effect.mapError(
+            () => new ProjectContextError({ operation: "write", detail: `Could not make ${home}.` }),
+          ),
+        );
+    }
     const instructions = yield* readInstructionsFile(home);
-    if (instructions.text.trim() === "") return undefined;
     return {
       home,
       instructions: instructions.truncated
@@ -161,7 +182,53 @@ const make = Effect.gen(function* () {
       );
   });
 
-  return ProjectHome.of({ pathFor, readInstructions, writeInstructions, runtimeContext, remove });
+  const resolveHome = Effect.fn("ProjectHome.resolveHome")(function* (
+    projectId: ProjectId,
+    operation: ProjectContextError["operation"],
+  ) {
+    const home = yield* homeOf(projectId, operation);
+    yield* requireProject(projectId, operation);
+    return home;
+  });
+
+  const listFiles = Effect.fn("ProjectHome.listFiles")(function* (projectId: ProjectId) {
+    const directory = path.join(yield* resolveHome(projectId, "read"), PROJECT_FILES_FOLDER);
+    const files: Array<ProjectFile> = [];
+    let truncated = false;
+    const visit = Effect.fnUntraced(function* (folder: string, prefix: string) {
+      const names = yield* fileSystem.readDirectory(folder).pipe(Effect.orElseSucceed(() => []));
+      for (const name of names.toSorted()) {
+        if (files.length >= PROJECT_FILES_LIST_LIMIT) {
+          truncated = true;
+          return;
+        }
+        const info = yield* fileSystem.stat(path.join(folder, name)).pipe(Effect.option);
+        if (Option.isNone(info)) continue;
+        const relative = prefix === "" ? name : `${prefix}/${name}`;
+        if (info.value.type === "Directory") {
+          yield* visit(path.join(folder, name), relative);
+        } else if (info.value.type === "File") {
+          files.push({
+            path: relative,
+            sizeBytes: Number(info.value.size),
+            updatedAt: Option.getOrElse(info.value.mtime, () => new Date(0)).toISOString(),
+          });
+        }
+      }
+    });
+    yield* visit(directory, "");
+    return { files, directory, truncated } satisfies ProjectFileList;
+  });
+
+  return ProjectHome.of({
+    pathFor,
+    readInstructions,
+    writeInstructions,
+    runtimeContext,
+    remove,
+    resolveHome,
+    listFiles,
+  });
 });
 
 export const layer = Layer.effect(ProjectHome, make);
