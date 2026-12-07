@@ -21472,5 +21472,14 @@
   "b04d07a7e53f477b": "用于转写你的听写内容的 OpenRouter 模型。",
   "e7099a2abf7a2773": "tts 文字转语音 朗读 语音 播放 Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["正在监视拉取请求 ", ["references"]],
-  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。"
+  "8aa9ad39cfb09049": "中继正在限制来自此环境的智能体活动更新。",
+  "a471e52012f00986": "Project instructions",
+  "e04d8b3958bda58b": "Every thread of this project gets these instructions at its next turn, alongside the repository's AGENTS.md and CLAUDE.md.",
+  "e16ab9bcf037d0a9": "Could not save the instructions.",
+  "4ac8688d60544319": ["Could not load the instructions: ", ["error"]],
+  "39344e7b8645ae30": "For example: branch from develop, write commit messages in Polish, ask before running migrations.",
+  "55d66aadbbbda297": [["count"], " / ", ["limit"], " characters"],
+  "86e491ba424769d9": ["Stored in ", ["path"]],
+  "0e0c43a47615910e": "The file on disk is longer than the limit, so only its beginning is shown. Saving keeps only what is shown.",
+  "b3339546b8aee814": "instructions prompt rules context agents claude memory home"
 }

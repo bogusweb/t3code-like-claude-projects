@@ -3,6 +3,7 @@ import { describe, it } from "vite-plus/test";
 
 import {
   buildCodexAdditionalContext,
+  buildCodexProjectContext,
   CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES,
 } from "./CodexDeveloperInstructions.ts";
 
@@ -26,5 +27,28 @@ describe("buildCodexAdditionalContext", () => {
         }
       },
     );
+  });
+});
+
+describe("buildCodexProjectContext", () => {
+  it("splits long project instructions into ordered entries under Codex's cap", () => {
+    NodeAssert.equal(buildCodexProjectContext({}), undefined);
+    const instructions = "Gałęzie twórz od develop. 🦊\n".repeat(600);
+    const entries = Object.entries(
+      buildCodexProjectContext({ project: { home: "/state/projects/p1", instructions } }) ?? {},
+    );
+    NodeAssert.ok(entries.length > 1);
+    NodeAssert.deepEqual(
+      entries.map(([key]) => key),
+      entries.map((_, index) => `t3_project_instructions_${String(index + 1).padStart(2, "0")}`),
+    );
+    for (const [, entry] of entries) {
+      NodeAssert.ok(
+        new TextEncoder().encode(entry.value).length <= CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES,
+      );
+    }
+    const joined = entries.map(([, entry]) => entry.value).join("");
+    NodeAssert.ok(joined.includes(instructions));
+    NodeAssert.ok(joined.endsWith("</project_context>"));
   });
 });
