@@ -122,6 +122,12 @@ const ICON_PATHS: Record<string, ReadonlyArray<{ tag: string; attrs: Record<stri
     },
     { tag: "circle", attrs: { cx: "12", cy: "12", r: "3" } },
   ],
+  "layout-dashboard": [
+    { tag: "rect", attrs: { width: "7", height: "9", x: "3", y: "3", rx: "1" } },
+    { tag: "rect", attrs: { width: "7", height: "5", x: "14", y: "3", rx: "1" } },
+    { tag: "rect", attrs: { width: "7", height: "9", x: "14", y: "12", rx: "1" } },
+    { tag: "rect", attrs: { width: "7", height: "5", x: "3", y: "16", rx: "1" } },
+  ],
   "user-plus": [
     { tag: "path", attrs: { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" } },
     { tag: "circle", attrs: { cx: "9", cy: "7", r: "4" } },
