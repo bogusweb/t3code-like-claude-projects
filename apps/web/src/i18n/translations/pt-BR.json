@@ -23046,5 +23046,14 @@
   "b04d07a7e53f477b": "O modelo do OpenRouter que transcreve seu ditado.",
   "e7099a2abf7a2773": "tts texto para fala ler em voz alta voz reprodução Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente."
+  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
+  "a471e52012f00986": "Project instructions",
+  "e04d8b3958bda58b": "Every thread of this project gets these instructions at its next turn, alongside the repository's AGENTS.md and CLAUDE.md.",
+  "e16ab9bcf037d0a9": "Could not save the instructions.",
+  "4ac8688d60544319": ["Could not load the instructions: ", ["error"]],
+  "39344e7b8645ae30": "For example: branch from develop, write commit messages in Polish, ask before running migrations.",
+  "55d66aadbbbda297": [["count"], " / ", ["limit"], " characters"],
+  "86e491ba424769d9": ["Stored in ", ["path"]],
+  "0e0c43a47615910e": "The file on disk is longer than the limit, so only its beginning is shown. Saving keeps only what is shown.",
+  "b3339546b8aee814": "instructions prompt rules context agents claude memory home"
 }

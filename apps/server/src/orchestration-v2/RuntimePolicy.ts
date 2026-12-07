@@ -18,6 +18,7 @@ import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ServerSettings from "../serverSettings.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
+import * as ProjectHome from "../project/ProjectHome.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 
 export class RuntimePolicyResolveError extends Schema.TaggedError<RuntimePolicyResolveError>()(
@@ -132,6 +133,7 @@ export const layerFromProjectStore: Layer.Layer<
   RuntimePolicyV2,
   never,
   | ProjectStore.ProjectStoreV2
+  | ProjectHome.ProjectHome
   | ProviderInstanceRegistry.ProviderInstanceRegistry
   | ServerSettings.ServerSettingsService
   | WorkspaceFolders.WorkspaceFolders
@@ -140,6 +142,7 @@ export const layerFromProjectStore: Layer.Layer<
   Effect.gen(function* () {
     const projects = yield* ProjectStore.ProjectStoreV2;
     const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
+    const projectHome = yield* ProjectHome.ProjectHome;
     const providerInstances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     // The same ceiling the orchestrator enforces, fixed for the server's life.
     const { managedPolicy } = yield* ServerSettings.ServerSettingsService;
@@ -190,12 +193,30 @@ export const layerFromProjectStore: Layer.Layer<
               ),
             ),
           );
+        // Like the folders: the turn runs without the project block rather than not at all.
+        const project = yield* projectHome
+          .runtimeContext(input.thread.projectId)
+          .pipe(
+            Effect.catch((cause) =>
+              Effect.logWarning("Could not read the project's context.", cause).pipe(
+                Effect.as(undefined),
+              ),
+            ),
+          );
+        const folders = workspace?.folders ?? [];
+        const extraRoots = [
+          ...(workspace?.extraRoots ?? []),
+          ...(project === undefined ? [] : [project.home]),
+        ];
         return ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
           runtimeMode: providerRuntimeMode(input.thread.runtimeMode, supportedRuntimeModes),
           interactionMode: input.thread.interactionMode,
           cwd,
           ...(maxRuntimeMode === undefined ? {} : { maxRuntimeMode }),
-          ...(workspace === undefined || workspace.folders.length === 0 ? {} : { workspace }),
+          ...(folders.length === 0 && extraRoots.length === 0
+            ? {}
+            : { workspace: { folders, extraRoots } }),
+          ...(project === undefined ? {} : { project }),
         });
       }),
     });
