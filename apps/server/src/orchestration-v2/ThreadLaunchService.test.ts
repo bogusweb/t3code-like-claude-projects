@@ -317,6 +317,8 @@ function makeHarness(options: HarnessOptions = {}) {
               trackedFolders: [],
               pinnedAt: null,
               archivedAt: null,
+              coordinatorThreadId: null,
+              goal: null,
               createdAt: project.createdAt,
               updatedAt: project.updatedAt,
               deletedAt: project.deletedAt,
