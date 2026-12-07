@@ -18,6 +18,7 @@ import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.
 import * as AgentSessionImporter from "../project/AgentSessionImporter.ts";
 import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import * as ProjectHome from "../project/ProjectHome.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ThreadWorkspaceService from "../project/ThreadWorkspaceService.ts";
@@ -82,6 +83,7 @@ const layerWorkspaceFoldersProvided = WorkspaceFolders.layer.pipe(
 
 const layerRuntimePolicyProvided = RuntimePolicy.layerFromProjectStore.pipe(
   Layer.provide(layerWorkspaceFoldersProvided),
+  Layer.provide(ProjectHome.layer.pipe(Layer.provide(ProjectStore.layer))),
   Layer.provide(ProjectStore.layer),
 );
 
