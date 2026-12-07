@@ -57,6 +57,8 @@ export interface ServerDerivedPaths {
   readonly environmentIdPath: string;
   readonly serverRuntimeStatePath: string;
   readonly secretsDir: string;
+  /** One folder per project: its instructions, memory and files, outside every repository. */
+  readonly projectHomesDir: string;
 }
 
 export interface DeriveServerPathsOptions {
@@ -180,6 +182,7 @@ export const deriveServerPaths = Effect.fn(function* (
     environmentIdPath: join(stateDir, "environment-id"),
     serverRuntimeStatePath: join(stateDir, "server-runtime.json"),
     secretsDir: join(stateDir, "secrets"),
+    projectHomesDir: join(stateDir, "projects"),
   };
 });
 
