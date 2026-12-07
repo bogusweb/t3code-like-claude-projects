@@ -2,6 +2,7 @@ import {
   PROJECT_INSTRUCTIONS_MAX_LENGTH,
   ProjectContextError,
   type ProjectId,
+  type ProjectFileList,
   type ProjectInstructions,
 } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -39,11 +40,17 @@ export class ProjectHome extends Context.Service<
       projectId: ProjectId,
       text: string,
     ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
-    /** Undefined while the project has nothing for its threads. */
+    /** Makes the home, so every thread of the project can write its memory and files there. */
     readonly runtimeContext: (
       projectId: ProjectId,
     ) => Effect.Effect<ProjectRuntimeContext | undefined, ProjectContextError>;
     readonly remove: (projectId: ProjectId) => Effect.Effect<void, ProjectContextError>;
+    /** The home of a project that exists, for an operation on what it holds. */
+    readonly resolveHome: (
+      projectId: ProjectId,
+      operation: ProjectContextError["operation"],
+    ) => Effect.Effect<string, ProjectContextError>;
+    readonly listFiles: (projectId: ProjectId) => Effect.Effect<ProjectFileList, ProjectContextError>;
   }
 >()("t3/project/ProjectHome") {}
 
