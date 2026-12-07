@@ -23,6 +23,11 @@ import {
   SourceControlCloneRepositoryResult,
   OrchestratorMcpThreadImportInput,
   OrchestratorMcpThreadImportResult,
+  PROJECT_INSTRUCTIONS_MAX_LENGTH,
+  ProjectInstructions,
+  ProjectMemoryNote,
+  ProjectMemoryNoteSummary,
+  ProjectMemorySlug,
 } from "@t3tools/contracts";
 import * as FileSystem from "effect/FileSystem";
 import * as DocumentText from "../../../provider/DocumentText.ts";
@@ -37,6 +42,8 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 import * as ProjectService from "../../../project/ProjectService.ts";
+import * as ProjectHome from "../../../project/ProjectHome.ts";
+import * as ProjectMemory from "../../../project/ProjectMemory.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -217,7 +224,51 @@ const ThreadImportTool = Tool.make("t3_thread_import", {
   // A linked environment's handoff calls this; nothing else is offered it.
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.linkedCallersOnly);
 
+const ProjectContextTool = Tool.make("t3_project_context", {
+  description:
+    "This project's instructions and memory, shared by all its threads. Omit `projectId` in a thread. read: instructions and memory index. memory_read: a note by `slug`. memory_save: `title`, one-sentence `description` of when to read it, `body`; pass a note's `slug` to change it. memory_delete: by `slug`. instructions_write: replace with `text` (empty clears), only when the user asks.",
+  parameters: Schema.Struct({
+    action: Schema.Literals([
+      "read",
+      "memory_read",
+      "memory_save",
+      "memory_delete",
+      "instructions_write",
+    ]),
+    projectId: Schema.optional(ProjectId),
+    slug: Schema.optional(ProjectMemorySlug),
+    title: Schema.optional(Schema.String.check(Schema.isMaxLength(1000))),
+    description: Schema.optional(Schema.String.check(Schema.isMaxLength(1000))),
+    body: Schema.optional(Schema.String.check(Schema.isMaxLength(100000))),
+    text: Schema.optional(
+      Schema.String.check(Schema.isMaxLength(PROJECT_INSTRUCTIONS_MAX_LENGTH)),
+    ),
+  }),
+  success: Schema.Union([
+    Schema.Struct({
+      projectId: ProjectId,
+      home: Schema.String,
+      instructions: Schema.String,
+      instructionsTruncated: Schema.Boolean,
+      memoryIndex: Schema.String,
+    }),
+    ProjectMemoryNote,
+    ProjectMemoryNoteSummary,
+    Schema.Struct({ deleted: Schema.String, notes: NonNegativeInt }),
+    ProjectInstructions,
+  ]),
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    ThreadManagementService.ThreadManagementService,
+    ProjectHome.ProjectHome,
+    ProjectMemory.ProjectMemory,
+  ],
+}).annotate(Tool.Destructive, true);
+
 export const ProjectToolkit = Toolkit.make(
+  ProjectContextTool,
   ThreadLaunchTool,
   ThreadImportTool,
   ProjectListTool,
