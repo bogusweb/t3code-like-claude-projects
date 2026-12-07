@@ -10,7 +10,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.1 Logika grup
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** czysta funkcja, która przypisuje wątek projektu do jednej z 6 grup.
 - **Zmiany:** nowy `packages/client-runtime/src/state/projectOverview.ts`.
@@ -25,7 +25,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.2 Strona Overview w web
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** strona projektu z grupami wątków i panelami kontekstu.
 - **Zmiany:** nowa trasa `apps/web/src/routes/_chat.project-overview.$projectKey.tsx`; nowy `apps/web/src/components/ProjectOverview.tsx` na `WorkspacePageContainer` i `WorkspacePageHeader`.
@@ -44,7 +44,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.3 Wejścia i powierzchnie
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** do Overview da się dojść z każdego miejsca, z którego użytkownik zaczyna.
 - **Zmiany:** wiersz projektu w sidebarze, `CommandPalette.tsx`, skrót klawiszowy, link z ustawień projektu.
@@ -58,7 +58,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.4 Tłumaczenia i dokumentacja użytkownika
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** tekst UI przetłumaczony, funkcja opisana.
 - **Kroki:**
