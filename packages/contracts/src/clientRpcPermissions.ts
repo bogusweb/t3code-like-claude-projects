@@ -61,6 +61,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.projectsCreateFromThread]: AuthOrchestrationOperateScope,
   // Instructions reach every thread of the project, as a project setting does.
   [WS_METHODS.projectsWriteInstructions]: AuthSettingsWriteScope,
+  [WS_METHODS.projectsRemoveMemoryNote]: AuthSettingsWriteScope,
   [WS_METHODS.threadsMoveWorkspace]: AuthOrchestrationOperateScope,
   [WS_METHODS.sourceControlCloneRepository]: AuthSourceControlWriteScope,
   [WS_METHODS.sourceControlPublishRepository]: AuthSourceControlWriteScope,
