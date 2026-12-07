@@ -448,6 +448,10 @@
       "types": "./src/state/projectInstructions.ts",
       "default": "./src/state/projectInstructions.ts"
     },
+    "./state/project-memory": {
+      "types": "./src/state/projectMemory.ts",
+      "default": "./src/state/projectMemory.ts"
+    },
     "./state/issue-trackers": {
       "types": "./src/state/issueTrackers.ts",
       "default": "./src/state/issueTrackers.ts"
