@@ -8,6 +8,7 @@ import {
   ProjectScript,
   ProjectTrackedFolders,
   ThreadEnvMode,
+  ThreadId,
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
@@ -45,6 +46,8 @@ export const ProjectRow = Schema.Struct({
   trackedFolders: ProjectTrackedFolders,
   pinnedAt: Schema.NullOr(IsoDateTime),
   archivedAt: Schema.NullOr(IsoDateTime),
+  coordinatorThreadId: Schema.NullOr(ThreadId),
+  goal: Schema.NullOr(Schema.String),
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   deletedAt: Schema.NullOr(IsoDateTime),
@@ -77,6 +80,8 @@ function toShell(row: ProjectRow): OrchestrationProjectShell {
     trackedFolders: row.trackedFolders,
     pinnedAt: row.pinnedAt,
     archivedAt: row.archivedAt,
+    coordinatorThreadId: row.coordinatorThreadId,
+    goal: row.goal,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -139,6 +144,16 @@ export const make = Effect.gen(function* () {
         tracked_folders_json AS "trackedFolders",
         pinned_at AS "pinnedAt",
         archived_at AS "archivedAt",
+        -- Deleting the coordinator thread clears the link; the next project update persists that.
+        CASE
+          WHEN EXISTS (
+            SELECT 1 FROM orchestration_v2_projection_threads AS thread
+            WHERE thread.thread_id = projection_projects.coordinator_thread_id
+              AND thread.deleted_at IS NULL
+          )
+            THEN coordinator_thread_id
+        END AS "coordinatorThreadId",
+        goal,
         created_at AS "createdAt",
         updated_at AS "updatedAt",
         deleted_at AS "deletedAt"
