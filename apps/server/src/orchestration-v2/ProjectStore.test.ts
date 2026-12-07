@@ -1,8 +1,9 @@
 import { assert, it } from "@effect/vitest";
-import { EventId, ProjectId } from "@t3tools/contracts";
+import { EventId, ProjectId, ThreadId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as SqlClient from "effect/sql/SqlClient";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProjectStore from "./ProjectStore.ts";
@@ -54,6 +55,79 @@ it.layer(ProjectStore.layer.pipe(Layer.provideMerge(SqlitePersistence.layerMemor
         assert.strictEqual(project?.pinnedAt, at);
         assert.strictEqual(project?.archivedAt, at);
         assert.deepStrictEqual(project?.trackedFolders, trackedFolders);
+      }),
+    );
+
+    it.effect("keeps the coordinator and goal until cleared or the thread is deleted", () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        const projects = yield* ProjectStore.ProjectStoreV2;
+        const projectId = ProjectId.make("project-coordinated");
+        const threadId = ThreadId.make("thread-coordinator");
+        const at = "2026-03-24T00:00:00.000Z";
+        const event = { aggregateKind: "project", aggregateId: projectId, occurredAt: at } as const;
+        const meta = { commandId: null, causationEventId: null, correlationId: null, metadata: {} };
+        yield* sql`
+          INSERT INTO orchestration_v2_projection_threads (
+            thread_id, project_id, title, default_provider, runtime_mode, interaction_mode,
+            created_at, updated_at, payload_json
+          )
+          VALUES (${threadId}, ${projectId}, 'Coordinator', 'codex', 'full-access', 'default',
+            ${at}, ${at}, '{}')
+        `;
+        yield* projects.apply({
+          ...event,
+          ...meta,
+          sequence: 1,
+          eventId: EventId.make("event-coordinated-created"),
+          type: "project.created",
+          payload: {
+            projectId,
+            title: "Coordinated",
+            workspaceRoot: "/tmp/project-coordinated",
+            defaultModelSelection: null,
+            scripts: [],
+            createdAt: at,
+            updatedAt: at,
+          },
+        });
+        const read = () =>
+          projects.getShell(projectId).pipe(
+            Effect.map(Option.getOrNull),
+            Effect.map((shell) => [shell?.coordinatorThreadId, shell?.goal]),
+          );
+        assert.deepStrictEqual(yield* read(), [null, null]);
+
+        yield* projects.apply({
+          ...event,
+          ...meta,
+          sequence: 2,
+          eventId: EventId.make("event-coordinated-set"),
+          type: "project.meta-updated",
+          payload: { projectId, coordinatorThreadId: threadId, goal: "Ship v2", updatedAt: at },
+        });
+        yield* projects.apply({
+          ...event,
+          ...meta,
+          sequence: 3,
+          eventId: EventId.make("event-coordinated-renamed"),
+          type: "project.meta-updated",
+          payload: { projectId, title: "Renamed", updatedAt: at },
+        });
+        assert.deepStrictEqual(yield* read(), [threadId, "Ship v2"]);
+
+        yield* sql`UPDATE orchestration_v2_projection_threads SET deleted_at = ${at}`;
+        assert.deepStrictEqual(yield* read(), [null, "Ship v2"]);
+
+        yield* projects.apply({
+          ...event,
+          ...meta,
+          sequence: 4,
+          eventId: EventId.make("event-coordinated-cleared"),
+          type: "project.meta-updated",
+          payload: { projectId, goal: null, updatedAt: at },
+        });
+        assert.deepStrictEqual(yield* read(), [null, null]);
       }),
     );
 
