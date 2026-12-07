@@ -208,6 +208,7 @@ export function useThreadActionMenu(input: {
         case "find":
           onFind?.(threadRef);
           return;
+        case "project-overview":
         case "project-settings": {
           const project = projects.find(
             (candidate) =>
@@ -217,10 +218,12 @@ export function useThreadActionMenu(input: {
           const projectKey =
             logicalProjectKeyByPhysicalKey.get(derivePhysicalProjectKey(project)) ??
             deriveLogicalProjectKeyFromSettings(project, projectGroupingSettings);
-          void router.navigate({
-            to: "/projects/$projectKey",
-            params: { projectKey },
-          });
+          void (action === "project-overview"
+            ? router.navigate({ to: "/project-overview/$projectKey", params: { projectKey } })
+            : router.navigate({
+                to: "/settings/projects",
+                search: { project: projectKey, machine: undefined },
+              }));
           return;
         }
         case "new-thread-on-branch": {

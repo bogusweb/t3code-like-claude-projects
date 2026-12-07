@@ -73,6 +73,7 @@ import {
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
+  LayoutDashboardIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
@@ -2004,6 +2005,21 @@ function OpenCommandPaletteDialog(props: {
   if (contextualProjectGroup) {
     actionItems.push({
       kind: "action",
+      value: "action:project-overview",
+      searchTerms: ["project", "overview", "dashboard", "threads", "status", "review"],
+      title: gt`Open project overview`,
+      description: contextualProjectGroup.displayName,
+      icon: <LayoutDashboardIcon className={ITEM_ICON_CLASS} />,
+      shortcutCommand: "project.overview",
+      run: async () => {
+        await navigate({
+          to: "/project-overview/$projectKey",
+          params: { projectKey: contextualProjectGroup.projectKey },
+        });
+      },
+    });
+    actionItems.push({
+      kind: "action",
       value: "action:project-settings",
       searchTerms: [
         "project",
@@ -2023,8 +2039,8 @@ function OpenCommandPaletteDialog(props: {
       icon: <FolderIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({
-          to: "/projects/$projectKey",
-          params: { projectKey: contextualProjectGroup.projectKey },
+          to: "/settings/projects",
+          search: { project: contextualProjectGroup.projectKey, machine: undefined },
         });
       },
     });
