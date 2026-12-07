@@ -24,14 +24,14 @@ Poza zakresem: udostępnianie projektów innym osobom, RAG na plikach, upload pl
 
 ## Etapy
 
-| Etap | Plik                                                               | Zakres                                                | Dni | Status                                      |
-| ---- | ------------------------------------------------------------------ | ----------------------------------------------------- | --- | ------------------------------------------- |
-| E0   | [E0-spike.md](E0-spike.md)                                         | Środowisko dev i 4 pytania, od których zależy projekt | 2   | todo                                        |
-| E1   | [E1-dom-projektu-i-instrukcje.md](E1-dom-projektu-i-instrukcje.md) | Dom projektu, instrukcje, dostarczenie do providerów  | 4–5 | todo                                        |
-| E2   | [E2-pamiec.md](E2-pamiec.md)                                       | Pamięć, narzędzie MCP, pliki projektu                 | 4–5 | todo                                        |
-| E3   | [E3-koordynator.md](E3-koordynator.md)                             | Koordynator, jego model, raporty wątków               | 5–6 | todo                                        |
-| E4   | [E4-overview.md](E4-overview.md)                                   | Widok projektu w web i desktop                        | 4–5 | częściowo (E4.1–E4.4; panele E2/E3 później) |
-| E5   | [E5-utwardzenie.md](E5-utwardzenie.md)                             | Macierz providerów, scenariusze, dokumentacja, rebase | 2–3 | todo                                        |
+| Etap | Plik                                                               | Zakres                                                | Dni | Status |
+| ---- | ------------------------------------------------------------------ | ----------------------------------------------------- | --- | ------ |
+| E0   | [E0-spike.md](E0-spike.md)                                         | Środowisko dev i 4 pytania, od których zależy projekt | 2   | todo   |
+| E1   | [E1-dom-projektu-i-instrukcje.md](E1-dom-projektu-i-instrukcje.md) | Dom projektu, instrukcje, dostarczenie do providerów  | 4–5 | todo   |
+| E2   | [E2-pamiec.md](E2-pamiec.md)                                       | Pamięć, narzędzie MCP, pliki projektu                 | 4–5 | todo   |
+| E3   | [E3-koordynator.md](E3-koordynator.md)                             | Koordynator, jego model, raporty wątków               | 5–6 | todo   |
+| E4   | [E4-overview.md](E4-overview.md)                                   | Widok projektu w web i desktop                        | 4–5 | w toku |
+| E5   | [E5-utwardzenie.md](E5-utwardzenie.md)                             | Macierz providerów, scenariusze, dokumentacja, rebase | 2–3 | todo   |
 
 Kolejność jest liniowa: E0 → E1 → E2 → E3 → E4 → E5. E4 można zacząć równolegle z E3, bo Overview liczy stany z danych, które klient już ma.
 
