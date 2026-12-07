@@ -517,9 +517,14 @@ import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 import {
   ProjectContextError,
+  ProjectFileList,
   ProjectInstructions,
   ProjectInstructionsReadInput,
   ProjectInstructionsWriteInput,
+  ProjectMemoryList,
+  ProjectMemoryListInput,
+  ProjectMemoryNote,
+  ProjectMemoryNoteInput,
 } from "./projectContext.ts";
 
 export const WS_METHODS = {
@@ -535,6 +540,10 @@ export const WS_METHODS = {
   projectsCreateFromThread: "projects.createFromThread",
   projectsReadInstructions: "projects.readInstructions",
   projectsWriteInstructions: "projects.writeInstructions",
+  projectsListMemory: "projects.listMemory",
+  projectsReadMemoryNote: "projects.readMemoryNote",
+  projectsRemoveMemoryNote: "projects.removeMemoryNote",
+  projectsListFiles: "projects.listFiles",
   threadsMoveWorkspace: "threads.moveWorkspace",
 
   shellOpenInEditor: "shell.openInEditor",
@@ -1811,6 +1820,30 @@ const WsProjectsWriteInstructionsRpc = Rpc.make(WS_METHODS.projectsWriteInstruct
   error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectsListMemoryRpc = Rpc.make(WS_METHODS.projectsListMemory, {
+  payload: ProjectMemoryListInput,
+  success: ProjectMemoryList,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsReadMemoryNoteRpc = Rpc.make(WS_METHODS.projectsReadMemoryNote, {
+  payload: ProjectMemoryNoteInput,
+  success: ProjectMemoryNote,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsRemoveMemoryNoteRpc = Rpc.make(WS_METHODS.projectsRemoveMemoryNote, {
+  payload: ProjectMemoryNoteInput,
+  success: ProjectMemoryList,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsListFilesRpc = Rpc.make(WS_METHODS.projectsListFiles, {
+  payload: ProjectMemoryListInput,
+  success: ProjectFileList,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   payload: ProjectMutation,
   success: Project,
@@ -2879,6 +2912,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsWriteFileRpc,
   WsProjectsReadInstructionsRpc,
   WsProjectsWriteInstructionsRpc,
+  WsProjectsListMemoryRpc,
+  WsProjectsReadMemoryNoteRpc,
+  WsProjectsRemoveMemoryNoteRpc,
+  WsProjectsListFilesRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,

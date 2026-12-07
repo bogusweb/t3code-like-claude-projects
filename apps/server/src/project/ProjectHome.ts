@@ -2,6 +2,7 @@ import {
   PROJECT_INSTRUCTIONS_MAX_LENGTH,
   ProjectContextError,
   type ProjectId,
+  type ProjectFileList,
   type ProjectInstructions,
 } from "@t3tools/contracts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
@@ -39,11 +40,17 @@ export class ProjectHome extends Context.Service<
       projectId: ProjectId,
       text: string,
     ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
-    /** Undefined while the project has nothing for its threads. */
+    /** Makes the home, so every thread of the project can write its memory and files there. */
     readonly runtimeContext: (
       projectId: ProjectId,
     ) => Effect.Effect<ProjectRuntimeContext | undefined, ProjectContextError>;
     readonly remove: (projectId: ProjectId) => Effect.Effect<void, ProjectContextError>;
+    /** The home of a project that exists, for an operation on what it holds. */
+    readonly resolveHome: (
+      projectId: ProjectId,
+      operation: ProjectContextError["operation"],
+    ) => Effect.Effect<string, ProjectContextError>;
+    readonly listFiles: (projectId: ProjectId) => Effect.Effect<ProjectFileList, ProjectContextError>;
   }
 >()("t3/project/ProjectHome") {}
 
@@ -139,8 +146,17 @@ const make = Effect.gen(function* () {
 
   const runtimeContext = Effect.fn("ProjectHome.runtimeContext")(function* (projectId: ProjectId) {
     const home = yield* homeOf(projectId, "read");
+    // Providers grant only folders that exist, and agents write straight into these two.
+    for (const folder of [PROJECT_MEMORY_FOLDER, PROJECT_FILES_FOLDER]) {
+      yield* fileSystem
+        .makeDirectory(path.join(home, folder), { recursive: true })
+        .pipe(
+          Effect.mapError(
+            () => new ProjectContextError({ operation: "write", detail: `Could not make ${home}.` }),
+          ),
+        );
+    }
     const instructions = yield* readInstructionsFile(home);
-    if (instructions.text.trim() === "") return undefined;
     return {
       home,
       instructions: instructions.truncated
