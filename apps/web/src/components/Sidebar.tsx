@@ -82,6 +82,7 @@ import {
   ChevronDownIcon,
   FolderIcon,
   FolderPlusIcon,
+  LayoutDashboardIcon,
   PlusIcon,
   SettingsIcon,
 } from "lucide-react";
@@ -1274,18 +1275,26 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         setOpenMobile(false);
       }
       void router.navigate({
-        to: "/projects/$projectKey",
-        params: {
-          projectKey: getSidebarProjectSettingsKey(
+        to: "/settings/projects",
+        search: {
+          project: getSidebarProjectSettingsKey(
             projectGroup,
             projectGroupingSettings,
             projects,
             projectRef,
           ),
+          machine: undefined,
         },
       });
     },
   );
+  const openProjectOverview = useStableCallback((projectGroup: SidebarProjectSnapshot) => {
+    if (isMobile) setOpenMobile(false);
+    void router.navigate({
+      to: "/project-overview/$projectKey",
+      params: { projectKey: projectGroup.projectKey },
+    });
+  });
   const {
     canPinProjectGroup: canPinProject,
     setProjectGroupPinned,
@@ -1336,6 +1345,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       : { id: "pin", label: gt`Pin project`, icon: "pin" },
                   ]
                 : []),
+              { id: "project-overview", label: gt`Project overview`, icon: "layout-dashboard" },
               { id: "project-settings", label: gt`Project settings`, icon: "settings" },
             ],
             position,
@@ -1344,6 +1354,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         if (clicked._tag === "Failure") return;
         switch (clicked.value) {
+          case "project-overview":
+            openProjectOverview(group);
+            return;
           case "new-thread":
             startThreadInProjectFolder(group);
             return;
@@ -2966,6 +2979,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               );
             }
             return;
+          case "project-overview":
+            if (threadProjectGroup) openProjectOverview(threadProjectGroup);
+            return;
           case "project-settings":
             if (threadProjectGroup)
               openProjectSettings(threadProjectGroup, {
@@ -3505,19 +3521,38 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   ) : null
                                 }
                                 settings={
-                                  <Button
-                                    size="icon-xs"
-                                    variant="ghost-muted"
-                                    tabIndex={-1}
-                                    aria-hidden="true"
-                                    title={gt`Project settings for ${{ project: project.displayName }}`}
-                                    onPointerDown={(event) => event.stopPropagation()}
-                                    onClick={(event) => {
-                                      void handleProjectSettings(event, project);
-                                    }}
-                                  >
-                                    <SettingsIcon className="size-3.5" />
-                                  </Button>
+                                  <>
+                                    <Button
+                                      size="icon-xs"
+                                      variant="ghost-muted"
+                                      tabIndex={-1}
+                                      aria-hidden="true"
+                                      title={gt`Overview of ${{ project: project.displayName }}`}
+                                      onPointerDown={(event) => event.stopPropagation()}
+                                      onClick={(event) => {
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        suppressNextScopeChangeRef.current = true;
+                                        dispatchProjectScopeMenu({ type: "project-settings-opened" });
+                                        openProjectOverview(project);
+                                      }}
+                                    >
+                                      <LayoutDashboardIcon className="size-3.5" />
+                                    </Button>
+                                    <Button
+                                      size="icon-xs"
+                                      variant="ghost-muted"
+                                      tabIndex={-1}
+                                      aria-hidden="true"
+                                      title={gt`Project settings for ${{ project: project.displayName }}`}
+                                      onPointerDown={(event) => event.stopPropagation()}
+                                      onClick={(event) => {
+                                        void handleProjectSettings(event, project);
+                                      }}
+                                    >
+                                      <SettingsIcon className="size-3.5" />
+                                    </Button>
+                                  </>
                                 }
                               />
                             ) : (

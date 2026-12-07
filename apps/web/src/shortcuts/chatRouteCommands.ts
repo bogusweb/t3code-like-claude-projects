@@ -157,6 +157,26 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
         }
         startNewLocal(event);
       },
+      "project.overview": (event) => {
+        const { activeThread, activeDraftThread } = readThreadContext();
+        const projectRef = activeThread
+          ? { environmentId: activeThread.environmentId, projectId: activeThread.projectId }
+          : (activeDraftThread?.projectRef ?? null);
+        if (projectRef === null) return false;
+        const group = readProjectGroups().find((candidate) =>
+          candidate.memberProjectRefs.some(
+            (ref) =>
+              ref.environmentId === projectRef.environmentId &&
+              ref.projectId === projectRef.projectId,
+          ),
+        );
+        if (!group) return false;
+        claim(event);
+        void router.navigate({
+          to: "/project-overview/$projectKey",
+          params: { projectKey: group.projectKey },
+        });
+      },
       "preview.toggle": (event) => {
         claim(event);
         const threadRef = readRouteThreadRef();
