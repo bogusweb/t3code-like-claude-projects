@@ -10,6 +10,7 @@ import {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -34,6 +35,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as ProjectEnrichmentService from "./ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "./ProjectFaviconResolver.ts";
+import * as ProjectHome from "./ProjectHome.ts";
 import * as ProjectService from "./ProjectService.ts";
 import * as RepositoryIdentityResolver from "./RepositoryIdentityResolver.ts";
 
@@ -51,6 +53,7 @@ const layerServices = Layer.mergeAll(
   ProjectStore.layer,
   IdAllocator.layer,
   ThreadCommandExecutor.layer,
+  ProjectHome.layer.pipe(Layer.provide(ProjectStore.layer)),
   Layer.succeed(WorkspacePaths.WorkspacePaths, {
     normalizeWorkspaceRoot: (workspaceRoot) => Effect.succeed(workspaceRoot),
     resolveRelativePathWithinRoot: ({ workspaceRoot, relativePath }) =>
@@ -461,6 +464,28 @@ it.effect("deletes a project without force once its imported threads were delete
       });
       assert.isNotNull(deleted.deletedAt);
       assert.isTrue(Option.isNone(yield* service.getById(projectId)));
+    }).pipe(Effect.provide(layerServices));
+  }).pipe(Effect.provide(layerDatabase)),
+);
+
+it.effect("removes a deleted project's home and leaves the other projects' homes", () =>
+  Effect.gen(function* () {
+    const deletedId = ProjectId.make("project-home-deleted");
+    const keptId = ProjectId.make("project-home-kept");
+    yield* seedProject(deletedId);
+    yield* seedProject(keptId);
+
+    yield* Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const homes = yield* ProjectHome.ProjectHome;
+      const service = yield* ProjectService.make;
+      yield* homes.writeInstructions(deletedId, "Branch from develop.");
+      yield* homes.writeInstructions(keptId, "Branch from main.");
+
+      yield* service.delete({ commandId: CommandId.make("command:home:delete"), projectId: deletedId });
+
+      assert.isFalse(yield* fileSystem.exists(homes.pathFor(deletedId)));
+      assert.equal((yield* homes.readInstructions(keptId)).text, "Branch from main.");
     }).pipe(Effect.provide(layerServices));
   }).pipe(Effect.provide(layerDatabase)),
 );
