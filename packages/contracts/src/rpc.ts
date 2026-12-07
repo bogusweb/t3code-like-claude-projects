@@ -515,6 +515,12 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  ProjectContextError,
+  ProjectInstructions,
+  ProjectInstructionsReadInput,
+  ProjectInstructionsWriteInput,
+} from "./projectContext.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -527,6 +533,8 @@ export const WS_METHODS = {
   projectsEnsureScratch: "projects.ensureScratch",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
+  projectsReadInstructions: "projects.readInstructions",
+  projectsWriteInstructions: "projects.writeInstructions",
   threadsMoveWorkspace: "threads.moveWorkspace",
 
   shellOpenInEditor: "shell.openInEditor",
@@ -1791,6 +1799,18 @@ const WsProjectsWriteFileRpc = Rpc.make(WS_METHODS.projectsWriteFile, {
   error: Schema.Union([ProjectWriteFileError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectsReadInstructionsRpc = Rpc.make(WS_METHODS.projectsReadInstructions, {
+  payload: ProjectInstructionsReadInput,
+  success: ProjectInstructions,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectsWriteInstructionsRpc = Rpc.make(WS_METHODS.projectsWriteInstructions, {
+  payload: ProjectInstructionsWriteInput,
+  success: ProjectInstructions,
+  error: Schema.Union([ProjectContextError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   payload: ProjectMutation,
   success: Project,
@@ -2857,6 +2877,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
   WsProjectsWriteFileRpc,
+  WsProjectsReadInstructionsRpc,
+  WsProjectsWriteInstructionsRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,

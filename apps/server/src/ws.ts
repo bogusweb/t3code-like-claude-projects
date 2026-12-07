@@ -2132,6 +2132,7 @@ export const layerWsRpc = (
       const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
+      const projectHome = yield* ProjectHome.ProjectHome;
       const taskFolders = yield* TaskFolders.TaskFolders;
       const layoutCommandApprovalWrites =
         yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
@@ -3986,6 +3987,10 @@ export const layerWsRpc = (
                 }),
             ),
           ),
+        [WS_METHODS.projectsReadInstructions]: (input) =>
+          projectHome.readInstructions(input.projectId),
+        [WS_METHODS.projectsWriteInstructions]: (input) =>
+          projectHome.writeInstructions(input.projectId, input.text),
         [WS_METHODS.projectsWriteFile]: (input) =>
           workspaceFileSystem.writeFile(input).pipe(
             Effect.mapError(
