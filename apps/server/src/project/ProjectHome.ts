@@ -1,0 +1,169 @@
+import {
+  PROJECT_INSTRUCTIONS_MAX_LENGTH,
+  ProjectContextError,
+  type ProjectId,
+  type ProjectInstructions,
+} from "@t3tools/contracts";
+import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
+import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
+
+import * as ServerConfig from "../config.ts";
+import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
+
+export const PROJECT_INSTRUCTIONS_FILE_NAME = "INSTRUCTIONS.md";
+
+/** What a thread of the project is given at the start of each turn. */
+export interface ProjectRuntimeContext {
+  readonly home: string;
+  readonly instructions: string;
+}
+
+/**
+ * A project's home: a folder outside every repository with the project's instructions, memory
+ * and files. It is made on the first write and removed only with the project record.
+ */
+export class ProjectHome extends Context.Service<
+  ProjectHome,
+  {
+    readonly pathFor: (projectId: ProjectId) => string;
+    readonly readInstructions: (
+      projectId: ProjectId,
+    ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
+    /** Empty text removes the file, so the project's threads get no project block again. */
+    readonly writeInstructions: (
+      projectId: ProjectId,
+      text: string,
+    ) => Effect.Effect<ProjectInstructions, ProjectContextError>;
+    /** Undefined while the project has nothing for its threads. */
+    readonly runtimeContext: (
+      projectId: ProjectId,
+    ) => Effect.Effect<ProjectRuntimeContext | undefined, ProjectContextError>;
+    readonly remove: (projectId: ProjectId) => Effect.Effect<void, ProjectContextError>;
+  }
+>()("t3/project/ProjectHome") {}
+
+const make = Effect.gen(function* () {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const { projectHomesDir } = yield* ServerConfig.ServerConfig;
+  const projects = yield* ProjectStore.ProjectStoreV2;
+
+  const pathFor = (projectId: ProjectId) => path.join(projectHomesDir, projectId);
+
+  // An id is one path segment: anything else could name a folder outside the homes.
+  const homeOf = (projectId: ProjectId, operation: ProjectContextError["operation"]) =>
+    projectId === "" ||
+    projectId === "." ||
+    projectId === ".." ||
+    path.basename(projectId) !== projectId ||
+    projectId.includes("/") ||
+    projectId.includes("\\")
+      ? Effect.fail(new ProjectContextError({ operation, detail: "Invalid project id." }))
+      : Effect.succeed(pathFor(projectId));
+
+  const requireProject = (projectId: ProjectId, operation: ProjectContextError["operation"]) =>
+    projects.get(projectId).pipe(
+      Effect.mapError(
+        () => new ProjectContextError({ operation, detail: "Failed to read the project." }),
+      ),
+      Effect.flatMap(
+        Option.match({
+          onNone: () =>
+            Effect.fail(
+              new ProjectContextError({ operation, detail: `Project ${projectId} was not found.` }),
+            ),
+          onSome: () => Effect.void,
+        }),
+      ),
+    );
+
+  const readInstructionsFile = Effect.fnUntraced(function* (home: string) {
+    const filePath = path.join(home, PROJECT_INSTRUCTIONS_FILE_NAME);
+    const text = yield* fileSystem.readFileString(filePath).pipe(
+      Effect.catchIf(
+        (error) => error.reason._tag === "NotFound",
+        () => Effect.succeed(""),
+      ),
+      Effect.mapError(
+        () =>
+          new ProjectContextError({ operation: "read", detail: `Could not read ${filePath}.` }),
+      ),
+    );
+    // A file edited by hand can run past the limit; it is cut on read, never rejected.
+    const truncated = text.length > PROJECT_INSTRUCTIONS_MAX_LENGTH;
+    return {
+      text: truncated ? text.slice(0, PROJECT_INSTRUCTIONS_MAX_LENGTH) : text,
+      truncated,
+      home,
+    } satisfies ProjectInstructions;
+  });
+
+  const readInstructions = Effect.fn("ProjectHome.readInstructions")(function* (
+    projectId: ProjectId,
+  ) {
+    const home = yield* homeOf(projectId, "read");
+    yield* requireProject(projectId, "read");
+    return yield* readInstructionsFile(home);
+  });
+
+  const writeInstructions = Effect.fn("ProjectHome.writeInstructions")(function* (
+    projectId: ProjectId,
+    text: string,
+  ) {
+    const home = yield* homeOf(projectId, "write");
+    yield* requireProject(projectId, "write");
+    if (text.length > PROJECT_INSTRUCTIONS_MAX_LENGTH) {
+      return yield* new ProjectContextError({
+        operation: "write",
+        detail: `Project instructions are limited to ${PROJECT_INSTRUCTIONS_MAX_LENGTH} characters.`,
+      });
+    }
+    const filePath = path.join(home, PROJECT_INSTRUCTIONS_FILE_NAME);
+    const failed = () =>
+      new ProjectContextError({ operation: "write", detail: `Could not write ${filePath}.` });
+    if (text.trim() === "") {
+      yield* fileSystem.remove(filePath, { force: true }).pipe(Effect.mapError(failed));
+    } else {
+      yield* writeFileStringAtomically({ filePath, contents: text }).pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+        Effect.mapError(failed),
+      );
+    }
+    return yield* readInstructionsFile(home);
+  });
+
+  const runtimeContext = Effect.fn("ProjectHome.runtimeContext")(function* (
+    projectId: ProjectId,
+  ) {
+    const home = yield* homeOf(projectId, "read");
+    const instructions = yield* readInstructionsFile(home);
+    if (instructions.text.trim() === "") return undefined;
+    return {
+      home,
+      instructions: instructions.truncated
+        ? `${instructions.text}\n\n[Cut at ${PROJECT_INSTRUCTIONS_MAX_LENGTH} characters. The rest is in ${path.join(home, PROJECT_INSTRUCTIONS_FILE_NAME)}.]`
+        : instructions.text,
+    } satisfies ProjectRuntimeContext;
+  });
+
+  const remove = Effect.fn("ProjectHome.remove")(function* (projectId: ProjectId) {
+    const home = yield* homeOf(projectId, "remove");
+    yield* fileSystem
+      .remove(home, { recursive: true, force: true })
+      .pipe(
+        Effect.mapError(
+          () => new ProjectContextError({ operation: "remove", detail: `Could not remove ${home}.` }),
+        ),
+      );
+  });
+
+  return ProjectHome.of({ pathFor, readInstructions, writeInstructions, runtimeContext, remove });
+});
+
+export const layer = Layer.effect(ProjectHome, make);
