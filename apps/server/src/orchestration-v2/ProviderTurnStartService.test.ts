@@ -53,6 +53,7 @@ import {
 } from "../workspace/restoreMissingWorktree.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { layerNoTaskFolders, layerRealGit } from "./ProviderTurnStartService.testkit.ts";
+import * as ProjectMemory from "../project/ProjectMemory.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
@@ -84,6 +85,9 @@ import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 const isDomainEvent = Schema.is(OrchestrationV2DomainEvent);
 
 const managedWorktreesDir = "/tmp/provider-turn-start-worktrees";
+const layerNoProjectMemory = Layer.mock(ProjectMemory.ProjectMemory)({
+  startContext: () => Effect.succeed(""),
+});
 // fs.realpath applies `..` and `.` before following symlinks.
 const normalize = (target: string) => {
   const parts: Array<string> = [];
@@ -210,6 +214,7 @@ function startWithMissingWorktree(
           createWorktree,
           listLocalBranchNames,
         }),
+        layerNoProjectMemory,
         Layer.mock(ProjectService.ProjectService)({
           getById: () =>
             Effect.succeedSome({ workspaceRoot: "/tmp/provider-turn-start-project" } as never),
@@ -356,6 +361,7 @@ const layerRestoreLeaseTest = () =>
           createWorktree: restoreLeaseCreateWorktree,
           listLocalBranchNames: () => Effect.succeed(["feature/restore"]),
         }),
+        layerNoProjectMemory,
         Layer.mock(ProjectService.ProjectService)({
           getById: () =>
             Effect.succeedSome({ workspaceRoot: "/tmp/provider-turn-start-project" } as never),
@@ -461,6 +467,7 @@ effectIt.effect("hands a checkout left by a failed recreate to the next restore 
               createWorktree,
               listLocalBranchNames: () => Effect.succeed(["feature/restore"]),
             }),
+            layerNoProjectMemory,
             Layer.mock(ProjectService.ProjectService)({
               getById: () =>
                 Effect.succeedSome({ workspaceRoot: "/tmp/provider-turn-start-project" } as never),
@@ -509,6 +516,7 @@ it.each([
             } as ServerConfig.ServerConfig["Service"]),
             ServerSettings.layerTest(),
             Layer.mock(GitWorkflow.GitWorkflowService)({}),
+            layerNoProjectMemory,
             Layer.mock(ProjectService.ProjectService)({
               getById: () =>
                 Effect.succeedSome({
@@ -1473,6 +1481,7 @@ function makeLocalCommandHarness(input: {
               updateWorktreeSubmodules,
             })
           : Layer.succeed(GitWorkflow.GitWorkflowService, input.gitWorkflow),
+        layerNoProjectMemory,
         Layer.mock(ProjectService.ProjectService)({
           getById: () =>
             Effect.succeedSome({
