@@ -215,6 +215,7 @@ import * as WorkspaceEntries from "../src/workspace/WorkspaceEntries.ts";
 import * as WorkspaceFileSystem from "../src/workspace/WorkspaceFileSystem.ts";
 import * as WorkspaceFolders from "../src/workspace/WorkspaceFolders.ts";
 import * as ProjectHome from "../src/project/ProjectHome.ts";
+import * as ProjectMemory from "../src/project/ProjectMemory.ts";
 import * as WorkspacePaths from "../src/workspace/WorkspacePaths.ts";
 import * as Ws from "../src/ws.ts";
 import {
@@ -1409,6 +1410,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(ProjectHome.ProjectHome)({
           pathFor: (projectId) => `/project-homes/${projectId}`,
         }),
+        Layer.mock(ProjectMemory.ProjectMemory)({}),
         Layer.mock(TaskFolders.TaskFolders)({}),
         Layer.mock(ThreadWorktreeRestore)({}),
         Layer.mock(LayoutCommandApprovalWrites.LayoutCommandApprovalWrites)({}),
