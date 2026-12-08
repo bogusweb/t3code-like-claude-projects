@@ -42,6 +42,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import * as Struct from "effect/Struct";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
+import * as ProjectCoordinator from "../../../project/ProjectCoordinator.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import * as ProjectHome from "../../../project/ProjectHome.ts";
 import * as ProjectMemory from "../../../project/ProjectMemory.ts";
@@ -110,6 +111,16 @@ const ProjectUpdateTool = Tool.make("t3_project_update", {
     // The coordinator link is set by the coordinator enable/disable service, not raw updates.
     ...Struct.omit(ProjectUpdatePayload.fields, ["coordinatorThreadId", "goal"]),
   }),
+}).annotate(Tool.Destructive, true);
+const ProjectCoordinatorTool = Tool.make("t3_project_coordinator", {
+  ...shared,
+  description: "Turn the project coordinator thread on or off. Off unpins it; history stays.",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    projectId: ProjectId,
+    enabled: Schema.Boolean,
+  }),
+  dependencies: [...shared.dependencies, ProjectCoordinator.ProjectCoordinator],
 }).annotate(Tool.Destructive, true);
 const ProjectDeleteTool = Tool.make("t3_project_delete", {
   ...shared,
@@ -275,6 +286,7 @@ export const ProjectToolkit = Toolkit.make(
   ProjectReadTool,
   ProjectCreateTool,
   ProjectUpdateTool,
+  ProjectCoordinatorTool,
   ProjectDeleteTool,
   ProjectCloneTool,
 );

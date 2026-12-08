@@ -23205,5 +23205,11 @@
   "c3366b6122c335b4": "Lire une note de la mémoire du projet",
   "08bb3738eef1a680": "Retenir une note dans la mémoire du projet",
   "b6bb9010cf5c7495": "Oublier une note de la mémoire du projet",
-  "9a0d6b3421f71ef0": "Mettre à jour les instructions du projet"
+  "9a0d6b3421f71ef0": "Mettre à jour les instructions du projet",
+  "cd1f7cf62373f0b6": "Activer le coordinateur",
+  "7b0aa21dde485b57": "Ouvrir",
+  "6e72b92e66f4b7a5": "Coordinator",
+  "845bdb0aaaeaeeb5": "Un fil épinglé qui planifie le travail et lance les autres fils de ce projet.",
+  "3c93c9bb08f7f53d": "Démarre un fil épinglé qui planifie le travail et lance les autres fils de ce projet. Le désactiver le désépingle et conserve son historique.",
+  "c4df0860272cdbb7": "projet coordinateur activer désactiver orchestrateur agent fil"
 }
