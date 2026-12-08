@@ -1457,6 +1457,18 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("instructions prompt rules context agents claude memory home")],
   },
   {
+    id: "project-memory",
+    title: msg("Project memory"),
+    to: "/settings/projects",
+    searchTerms: [msg("memory remember notes forget MEMORY.md knowledge")],
+  },
+  {
+    id: "project-files",
+    title: msg("Project files"),
+    to: "/settings/projects",
+    searchTerms: [msg("files reports analyses outputs documents")],
+  },
+  {
     id: "project-repositories",
     title: msg("Repositories"),
     to: "/settings/projects",

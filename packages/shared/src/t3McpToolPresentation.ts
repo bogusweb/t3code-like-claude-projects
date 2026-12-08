@@ -458,6 +458,27 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   t3_project_update: tool(["Update", "Updating", "Updated", "a project"], "project-update"),
   t3_project_delete: tool(["Delete", "Deleting", "Deleted", "a project"], "project-delete"),
   t3_project_clone: tool(["Clone", "Cloning", "Cloned", "a repository"], "project-clone"),
+  t3_project_context: tool(["Use", "Using", "Used", "the project's context"], "project-read"),
+  t3_project_context_read: tool(
+    ["Read", "Reading", "Read", "the project's context"],
+    "project-read",
+  ),
+  t3_project_context_memory_read: tool(
+    ["Read", "Reading", "Read", "a project memory note"],
+    "project-read",
+  ),
+  t3_project_context_memory_save: tool(
+    ["Remember", "Remembering", "Remembered", "a project memory note"],
+    "project-update",
+  ),
+  t3_project_context_memory_delete: tool(
+    ["Forget", "Forgetting", "Forgot", "a project memory note"],
+    "project-update",
+  ),
+  t3_project_context_instructions_write: tool(
+    ["Update", "Updating", "Updated", "the project instructions"],
+    "project-update",
+  ),
   t3_attachment_prepare_upload: tool(
     ["Prepare", "Preparing", "Prepared", "an attachment upload"],
     "attachment-prepare",
@@ -542,6 +563,7 @@ const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefin
   preview_act: (action) => `preview_${action}`,
   t3_queue: (action) => `t3_queue_${action}`,
   t3_pending_request: (action) => `t3_pending_request_${action}`,
+  t3_project_context: (action) => `t3_project_context_${action}`,
   t3_thread_transfer: (action) =>
     ({ fork: "t3_thread_fork", merge_back: "t3_thread_merge_back", status: "t3_thread_transfers" })[
       action

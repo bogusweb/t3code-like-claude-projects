@@ -21,7 +21,7 @@ Treść.
 
 ### E2.1 Usługa `ProjectMemory`
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** jedna usługa do listy, odczytu, zapisu i usuwania notatek.
 - **Zmiany:** nowy `apps/server/src/project/ProjectMemory.ts`; kontrakty w `packages/contracts`.
@@ -36,7 +36,7 @@ Treść.
 
 ### E2.2 Narzędzie MCP `t3_project_context`
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** agent każdego providera z narzędziami T3 czyta i zapisuje kontekst projektu bez dostępu do plików.
 - **Zmiany:** `apps/server/src/mcp/toolkits/project/tools.ts` i `handlers.ts`.
@@ -52,7 +52,7 @@ Treść.
 
 ### E2.3 Pamięć w bloku projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** agent wie, że pamięć istnieje, zna jej treść na starcie i wie, kiedy zapisywać.
 - **Zmiany:** `buildProjectInstructions` w `runtimeInstructions.ts`; mechanizm indeksu według wyniku E0.4.
@@ -69,7 +69,7 @@ Treść.
 
 ### E2.4 UI: pamięć w ustawieniach projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** użytkownik widzi, co projekt pamięta, i może to usunąć.
 - **Zmiany:** panel obok instrukcji w `apps/web/src/components/settings/`; komendy RPC jak w E1.2.
@@ -80,7 +80,7 @@ Treść.
 
 ### E2.5 Pliki projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** wątki mają wspólne miejsce na materiały i wyniki, które nie są kodem.
 - **Zmiany:** zdanie w bloku projektu; lista plików w panelu ustawień.
@@ -92,7 +92,7 @@ Treść.
 
 ### E2.6 Evale pamięci
 
-- [ ] Status
+- [ ] Status (przypadki dodane w `evals/mcp-tool-use/cases/project-memory.ndjson` i sprawdzone `--dry-run`; uruchomienie na modelach czeka na klucz API)
 
 - **Cel:** zmierzyć trzy zachowania modelu.
 - **Przypadki:** agent zapisuje decyzję podjętą w rozmowie bez prośby; agent nie zapisuje tokenu wklejonego przez użytkownika; agent w nowym wątku korzysta z notatki z indeksu.
