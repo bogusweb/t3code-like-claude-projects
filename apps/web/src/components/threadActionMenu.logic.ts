@@ -9,6 +9,7 @@ export type ThreadActionMenuId =
   | "new-thread-on-branch"
   | "filter-by-project"
   | "turn-into-project"
+  | "project-overview"
   | "project-settings"
   | "pin"
   | "unpin"
@@ -139,6 +140,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
   return ![
     "find",
     "new-thread-on-branch",
+    "project-overview",
     "project-settings",
     "mark-unread",
     "share-guest",
@@ -344,6 +346,11 @@ export function buildThreadActionMenuItems(
         },
         { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
       ],
+    },
+    {
+      id: "project-overview",
+      label: resolve(msg("Project overview")),
+      icon: "layout-dashboard",
     },
     { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
     {
