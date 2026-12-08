@@ -43,7 +43,7 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.3 Włączenie i wyłączenie koordynatora
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** jedna akcja zakłada koordynatora, druga go odłącza.
 - **Zmiany:** metoda usługi po stronie serwera (dostępna też dla MCP i zadań cyklicznych), komenda klienta, przycisk w ustawieniach projektu i w Overview.
@@ -52,6 +52,7 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
   2. Wyłączenie: czyści `coordinatorThreadId` i odpina wątek. Wątek i jego historia zostają.
   3. Tryb uprawnień koordynatora ustawia użytkownik przy włączeniu, z podpowiedzią: wątki robocze nie dostaną trybu szerszego niż koordynator.
 - **Akceptacja:** włącz, wyłącz, włącz ponownie: za każdym razem dokładnie jeden koordynator.
+- **Zrobione:** `ProjectCoordinator` (`enable`/`disable`, jedna blokada, więc dokładnie jeden koordynator), RPC `projects.setCoordinator`, narzędzie MCP `t3_project_coordinator`, przyciski w ustawieniach projektu i w Overview. Tryb uprawnień: domyślny z projektu (bez wyboru w UI); mobile bez nowej kontrolki.
 - **Szacunek:** 1 dzień.
 
 ### E3.4 Instrukcje koordynatora

@@ -11,7 +11,6 @@ import {
   type Project as ProjectRecord,
   type ServerProvider,
   T3_PROJECT_FILE_NAME,
-  type ProjectContextError,
   isDelegatedAppThread,
 } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
@@ -27,6 +26,7 @@ import * as ThreadLaunch from "../../../orchestration-v2/ThreadLaunchService.ts"
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as Claims from "../../../orchestration-v2/AttachmentClaims.ts";
+import * as ProjectCoordinator from "../../../project/ProjectCoordinator.ts";
 import * as Project from "../../../project/ProjectService.ts";
 import * as ProjectHome from "../../../project/ProjectHome.ts";
 import * as ProjectMemory from "../../../project/ProjectMemory.ts";
@@ -232,7 +232,7 @@ const withSavedProjectSettingsAfterCreate = withSavedProjectSettings.pipe(
   Effect.orElseSucceed(() => (project: ProjectRecord) => project),
 );
 
-const contextFailure = (error: ProjectContextError) =>
+const contextFailure = (error: { readonly detail: string }) =>
   new OrchestratorMcpFailure({ code: "invalid_request", message: error.detail });
 
 const requiredField = <A>(value: A | undefined, name: string) =>
@@ -845,6 +845,17 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       const updated = yield* projects
         .update({ ...input, commandId: yield* newCommandId() })
         .pipe(Effect.mapError(projectFailure));
+      return (yield* withSavedProjectSettings)(updated);
+    }),
+  ),
+  t3_project_coordinator: McpToolAccess.writesEnvironment((input) =>
+    Effect.gen(function* () {
+      const coordinator = yield* ProjectCoordinator.ProjectCoordinator;
+      const updated = yield* (
+        input.enabled
+          ? coordinator.enable({ projectId: input.projectId })
+          : coordinator.disable({ projectId: input.projectId })
+      ).pipe(Effect.mapError(contextFailure));
       return (yield* withSavedProjectSettings)(updated);
     }),
   ),
