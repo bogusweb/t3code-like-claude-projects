@@ -43,7 +43,7 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.3 Włączenie i wyłączenie koordynatora
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** jedna akcja zakłada koordynatora, druga go odłącza.
 - **Zmiany:** metoda usługi po stronie serwera (dostępna też dla MCP i zadań cyklicznych), komenda klienta, przycisk w ustawieniach projektu i w Overview.
@@ -52,14 +52,14 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
   2. Wyłączenie: czyści `coordinatorThreadId` i odpina wątek. Wątek i jego historia zostają.
   3. Tryb uprawnień koordynatora ustawia użytkownik przy włączeniu, z podpowiedzią: wątki robocze nie dostaną trybu szerszego niż koordynator.
 - **Akceptacja:** włącz, wyłącz, włącz ponownie: za każdym razem dokładnie jeden koordynator.
+- **Zrobione:** `ProjectCoordinator` (`enable`/`disable`, jedna blokada, więc dokładnie jeden koordynator), RPC `projects.setCoordinator`, narzędzie MCP `t3_project_coordinator`, przyciski w ustawieniach projektu i w Overview. Tryb uprawnień: domyślny z projektu (bez wyboru w UI); mobile bez nowej kontrolki.
 - **Szacunek:** 1 dzień.
 
 ### E3.4 Instrukcje koordynatora
 
-- [ ] Status (częściowo: treść gotowa, podpięcie roli po E1)
+- [x] Status
 
-- **Zrobione:** `T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS` i `projectCoordinatorInstructions(project)` w `orchestrationInstructions.ts`, test rozmiaru sekcji (< 3600 B).
-- **Zostaje (E3b, po scaleniu E1):** `role?: "coordinator"` w `ProviderAdapterV2RuntimeProject` z E1, ustawiane w `RuntimePolicy.resolve`, gdy `project.coordinatorThreadId === threadId`; `buildRuntimeInstructions` dokleja `projectCoordinatorInstructions(runtime.project)`. E1 ustawia `runtimePolicy.project` tylko przy niepustych instrukcjach; koordynator potrzebuje go zawsze, więc ten warunek trzeba poluzować.
+- **Zrobione:** `T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS` i `projectCoordinatorInstructions(project)` w `orchestrationInstructions.ts`, test rozmiaru sekcji (< 3600 B). `role: "coordinator"` w `ProviderAdapterV2RuntimeProject`, ustawiane w `RuntimePolicy.resolve`, gdy `project.coordinatorThreadId === thread.id`. Sekcję dokleja `buildProjectInstructions`, więc trafia do Claude i innych harnessów przez `buildRuntimeInstructions`, do Codex jako wpisy `t3_project_instructions_NN` i do Pi przez `projectContext`. Blok projektu jest już w każdym wątku projektu (po E2), więc warunek „tylko przy instrukcjach” nie wymagał zmiany.
 
 - **Cel:** wątek koordynatora zachowuje się jak koordynator u każdego providera z narzędziami T3.
 - **Zmiany:**
@@ -81,7 +81,10 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.5 Usługa `ProjectCoordinatorReports`
 
-- [ ] Status
+- [x] Status (bez kroku 5)
+
+- **Zrobione:** usługa i warstwa w `server.ts`, kroki 1–3. Raport idzie przez `message.dispatch` z `queue_after_active`, więc silnik sam ustawia go za bieżącą turą koordynatora; zamiast jednej wiadomości zbiorczej (krok 4) przychodzi kilka kolejnych. Identyfikatory komendy i wiadomości pochodzą z id milestone, więc powtórka nie dubluje raportu. Treści pytania nie ma w rekordzie żądania: raport podaje, jak ją odczytać (`t3_pending_request`).
+- **Zostaje:** krok 5 (raport zbiorczy po restarcie serwera). Raporty zgubione przez restart nie są odtwarzane.
 
 - **Cel:** koordynator dowiaduje się o zakończeniu tury wątku i o pytaniu do użytkownika bez odpytywania.
 - **Tło:** T3 wybudza rodzica tylko po zadaniach `delegate_task` (`wakesCaller` w `OrchestratorMcpService.ts`). Wątek z `t3_thread_launch` nie wybudza nikogo.
@@ -98,12 +101,13 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.6 Evale koordynatora
 
-- [ ] Status
+- [x] Status (przypadki gotowe, nieuruchomione)
+
+- **Zrobione:** `evals/mcp-tool-use/cases/project-coordinator.ndjson` (5 przypadków roli + kontrola: zwykły wątek projektu dalej sam koduje) i pole `setup.project.role` w harnessie. `--dry-run` buduje wszystkie. Nie uruchomione na modelu: brak kluczy API w środowisku.
 
 - **Cel:** zmierzyć, czy model trzyma rolę.
 - **Przypadki:** deleguje zamiast kodować; używa worktree; kontynuację kieruje do istniejącego wątku; na „zaproponuj” nie uruchamia wątków; po uruchomieniu kończy turę zamiast odpytywać.
 - **Kroki:** przypadki w `evals/mcp-tool-use/cases`; porównaj z wynikiem bazowym przez `--baseline`.
-- **Uwaga:** harness `evals/mcp-tool-use/run.ts` nie importuje `orchestrationInstructions.ts`, a przypadek nie ma pola na rolę projektu. Potrzebny jest hak, który dokleja `projectCoordinatorInstructions({ role: "coordinator" })`, oraz klucze API.
 - **Szacunek:** 0,5 dnia.
 
 ## Poza zakresem etapu

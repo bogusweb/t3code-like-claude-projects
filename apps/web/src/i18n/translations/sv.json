@@ -22943,5 +22943,11 @@
   "c3366b6122c335b4": "Läs en anteckning i projektets minne",
   "08bb3738eef1a680": "Kom ihåg en anteckning i projektets minne",
   "b6bb9010cf5c7495": "Glöm en anteckning i projektets minne",
-  "9a0d6b3421f71ef0": "Uppdatera projektets instruktioner"
+  "9a0d6b3421f71ef0": "Uppdatera projektets instruktioner",
+  "cd1f7cf62373f0b6": "Aktivera koordinator",
+  "7b0aa21dde485b57": "Öppna",
+  "6e72b92e66f4b7a5": "Coordinator",
+  "845bdb0aaaeaeeb5": "En fäst tråd som planerar arbetet och kör projektets andra trådar.",
+  "3c93c9bb08f7f53d": "Startar en fäst tråd som planerar arbetet och kör projektets andra trådar. Om du inaktiverar den släpps den och historiken finns kvar.",
+  "c4df0860272cdbb7": "projekt koordinator aktivera inaktivera orkestrerare agent tråd"
 }
