@@ -44,6 +44,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as Orchestrator from "../Orchestrator.ts";
 import * as ProjectionMaintenance from "../ProjectionMaintenance.ts";
 import * as ProjectionStore from "../ProjectionStore.ts";
+import * as ProjectMemory from "../../project/ProjectMemory.ts";
 import * as ProjectStore from "../ProjectStore.ts";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import * as ProviderAuthService from "../../provider/ProviderAuthService.ts";
@@ -496,6 +497,7 @@ export function layerWithRegistry<Error>(
         layerRuntime,
         layerServerConfig,
         layerServerSettings,
+        Layer.mock(ProjectMemory.ProjectMemory)({ startContext: () => Effect.succeed("") }),
         Layer.mock(ThreadWorktreeRestore)({
           markSetupPending: () => Effect.void,
           pendingSetup: () => Effect.undefined,

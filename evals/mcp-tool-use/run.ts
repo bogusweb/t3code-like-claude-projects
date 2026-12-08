@@ -79,6 +79,7 @@ import { OrchestratorToolkit } from "../../apps/server/src/mcp/toolkits/orchestr
 import { PreviewToolkit } from "../../apps/server/src/mcp/toolkits/preview/tools.ts";
 import { PreviewControlsToolkit } from "../../apps/server/src/mcp/toolkits/previewControls/tools.ts";
 import { ProjectToolkit } from "../../apps/server/src/mcp/toolkits/project/tools.ts";
+import { renderMemoryStartContext } from "../../apps/server/src/project/ProjectMemory.ts";
 import {
   CHILD_PULL_REQUEST_REPORT_NEXT,
   PullRequestsToolkit,
@@ -366,7 +367,17 @@ export const McpToolUseCase = Schema.Struct({
     delegateRole: Schema.optional(OrchestratorMcpTaskRole),
     context: Schema.optional(Schema.String),
     /** The thread's project has instructions: T3 adds its project block to the agent's text. */
-    project: Schema.optional(Schema.Struct({ instructions: Schema.String })),
+    project: Schema.optional(
+      Schema.Struct({
+        instructions: Schema.String,
+        /** Notes in the project's memory: T3 gives their index to the thread's first turn. */
+        memory: Schema.optional(
+          Schema.Array(
+            Schema.Struct({ slug: Schema.String, title: Schema.String, description: Schema.String }),
+          ),
+        ),
+      }),
+    ),
     priorTurns: Schema.optional(
       Schema.Array(
         Schema.Struct({
@@ -1046,10 +1057,12 @@ type Sample = {
 
 const SHELL_TOOLS = new Set(["Bash", "Read", "Edit", "Write", "WebFetch"]);
 
+const EVAL_PROJECT_HOME = "/home/user/.t3/projects/project-app";
+
 /** The thread's project block, through each harness's own channel as T3 sends it. */
 const withProjectContext = (base: Base, project: McpToolUseCase["setup"]["project"]): Base => {
   if (project === undefined) return base;
-  const runtimePolicy = { project: { home: "/home/user/.t3/projects/project-app", ...project } };
+  const runtimePolicy = { project: { home: EVAL_PROJECT_HOME, instructions: project.instructions } };
   if (base.codex) {
     const entries = Object.entries(buildCodexProjectContext(runtimePolicy) ?? {});
     return {
@@ -1258,6 +1271,10 @@ export const buildMessages = (sample: Sample) => {
     native
       ? "You are a subagent started by the parent agent's Agent tool. Your final message goes to the parent agent, not to the user."
       : undefined,
+    renderMemoryStartContext(
+      `${EVAL_PROJECT_HOME}/memory/MEMORY.md`,
+      testCase.setup.project?.memory ?? [],
+    ),
     context,
   ];
   const reminders = base.reminders.toSpliced(base.gitStatusAt, 0, reminder(gitStatus(testCase)));
