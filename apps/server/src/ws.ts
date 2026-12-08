@@ -262,6 +262,7 @@ import * as PortScanner from "./preview/PortScanner.ts";
 import * as WorkspaceEntries from "./workspace/WorkspaceEntries.ts";
 import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
 import * as ProjectHome from "./project/ProjectHome.ts";
+import * as ProjectCoordinator from "./project/ProjectCoordinator.ts";
 import * as ProjectMemory from "./project/ProjectMemory.ts";
 import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalWrites.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
@@ -2136,6 +2137,7 @@ export const layerWsRpc = (
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
       const projectHome = yield* ProjectHome.ProjectHome;
       const projectMemory = yield* ProjectMemory.ProjectMemory;
+      const projectCoordinator = yield* ProjectCoordinator.ProjectCoordinator;
       const taskFolders = yield* TaskFolders.TaskFolders;
       const layoutCommandApprovalWrites =
         yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
@@ -4012,6 +4014,10 @@ export const layerWsRpc = (
                 }),
             ),
           ),
+        [WS_METHODS.projectsSetCoordinator]: (input) =>
+          input.enabled
+            ? projectCoordinator.enable(input)
+            : projectCoordinator.disable(input),
         [WS_METHODS.projectsMutate]: (mutation) =>
           startup.enqueueCommand(mutateProject(mutation)).pipe(
             Effect.mapError(
