@@ -3373,7 +3373,7 @@
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
   "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
   "f8991a490732b907": "Eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
-  "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
+  "28d51c73495e7ef9": "Projektinstruktioner, minne och projektfiler tas bort. Mappen på disken behålls.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
   "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
@@ -17794,26 +17794,21 @@
   "49acdb7e15af8e7b": "Fara",
   "a7e28cc09bb85621": "Ta bort utcheckning",
   "728196a992e71c49": "Ta bort projektet överallt",
-  "d58cd2a76b084587": "Tar bort den valda datorns utcheckningsposter och deras trådar. Andra datorer och filer på disken berörs inte.",
-  "d99a4e78be52f928": [
+  "17bd508f94ccdd5f": "Tar bort den valda datorns checkout-poster, deras trådar samt deras instruktioner, minne och projektfiler. Andra datorer och mappar på disken påverkas inte.",
+  "ca034b6b342d6e05": [
     [
       "count",
       "plural",
       {
-        "one": [
-          "Tar bort ",
-          ["count"],
-          " utcheckningspost och dess trådar på alla datorer. Filer på disken berörs inte."
-        ],
         "other": [
           "Tar bort alla ",
           ["count"],
-          " utcheckningsposter och deras trådar på alla datorer. Filer på disken berörs inte."
+          " checkout-poster på alla datorer, med deras trådar, instruktioner, minne och projektfiler. Mapparna på disken påverkas inte."
         ]
       }
     ]
   ],
-  "d179fae673996bf1": "Tar bort projektposten och dess trådar. Filer på disken berörs inte.",
+  "4da4a7e50f139b30": "Tar bort projektposten, dess trådar samt dess instruktioner, minne och projektfiler. Mappen på disken påverkas inte.",
   "c10045b02d70533f": "Ta bort alla poster",
   "49336f518559291d": "Använd global standard",
   "fc1af5f5b59bca35": "Utcheckningen är inte längre tillgänglig i det valda projektet och den valda miljön.",
