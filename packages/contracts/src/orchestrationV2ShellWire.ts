@@ -140,6 +140,8 @@ export const PROJECT_SHELL_WIRE_POLICY = {
   trackedFolders: "keep",
   pinnedAt: "keep",
   archivedAt: "keep",
+  coordinatorThreadId: "keep",
+  goal: "keep",
   createdAt: "keep",
   updatedAt: "derived",
 } as const satisfies ShellWirePolicy<ProjectShellEncoded, ProjectShellDerivedKey>;

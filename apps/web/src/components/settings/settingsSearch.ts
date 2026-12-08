@@ -1451,6 +1451,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("commands scripts setup run dev server checkout worktree t3.json import")],
   },
   {
+    id: "coordinator-model",
+    title: msg("Coordinator model"),
+    to: "/settings/projects",
+    scope: "project",
+    searchTerms: [msg("project coordinator orchestrator agent provider reasoning effort")],
+  },
+  {
     id: "project-instructions",
     title: msg("Project instructions"),
     to: "/settings/projects",

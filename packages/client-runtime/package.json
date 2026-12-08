@@ -480,6 +480,10 @@
       "types": "./src/state/subagentRuntime.ts",
       "default": "./src/state/subagentRuntime.ts"
     },
+    "./state/project-overview": {
+      "types": "./src/state/projectOverview.ts",
+      "default": "./src/state/projectOverview.ts"
+    },
     "./state/thread-sort": {
       "types": "./src/state/threadSort.ts",
       "default": "./src/state/threadSort.ts"
