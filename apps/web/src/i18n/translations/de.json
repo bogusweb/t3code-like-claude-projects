@@ -3439,7 +3439,7 @@
   "d4c2ae84e841347e": ["Dadurch werden ", ["count"], " gruppierte Projekteinträge entfernt."],
   "883dcb0264d65bf1": "Diese Threads und alle archivierten Threads werden aus T3 Code gelöscht. Anbietersitzungen bleiben erhalten.",
   "f8991a490732b907": "Alle archivierten Threads werden aus T3 Code gelöscht. Anbietersitzungen bleiben erhalten.",
-  "bebcd316dae945d9": "Dadurch werden nur die Projekteinträge entfernt, nicht die Dateien auf der Festplatte.",
+  "28d51c73495e7ef9": "Projektanweisungen, Speicher und Projektdateien werden gelöscht. Der Ordner auf der Festplatte bleibt erhalten.",
   "35dbd4fa0d95b57e": "Andere Einträge in diesem gruppierten Projekt sind nicht betroffen.",
   "0e54bead1984a4c7": "Diese Aktion kann nicht rückgängig gemacht werden.",
   "fc2ffe5f298d89fa": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende T3 Code und öffne es erneut.",
@@ -17977,26 +17977,21 @@
   "49acdb7e15af8e7b": "Gefahrenzone",
   "a7e28cc09bb85621": "Checkout entfernen",
   "728196a992e71c49": "Dieses Projekt überall entfernen",
-  "d58cd2a76b084587": "Löscht die Checkout-Einträge des ausgewählten Rechners und ihre Threads. Andere Rechner und Dateien auf der Festplatte bleiben unberührt.",
-  "d99a4e78be52f928": [
+  "17bd508f94ccdd5f": "Löscht die Checkout-Einträge des ausgewählten Rechners, ihre Threads sowie ihre Anweisungen, ihren Speicher und ihre Projektdateien. Andere Rechner und Ordner auf der Festplatte bleiben unberührt.",
+  "ca034b6b342d6e05": [
     [
       "count",
       "plural",
       {
-        "one": [
-          "Löscht ",
-          ["count"],
-          " Checkout-Eintrag und seine Threads auf jedem Rechner. Dateien auf der Festplatte bleiben unberührt."
-        ],
         "other": [
           "Löscht alle ",
           ["count"],
-          " Checkout-Einträge und ihre Threads auf jedem Rechner. Dateien auf der Festplatte bleiben unberührt."
+          " Checkout-Einträge auf jedem Rechner samt ihren Threads, Anweisungen, Speicher und Projektdateien. Die Ordner auf der Festplatte bleiben unberührt."
         ]
       }
     ]
   ],
-  "d179fae673996bf1": "Löscht den Projekteintrag und seine Threads. Dateien auf der Festplatte bleiben unberührt.",
+  "4da4a7e50f139b30": "Löscht den Projekteintrag, seine Threads sowie seine Anweisungen, seinen Speicher und seine Projektdateien. Der Ordner auf der Festplatte bleibt unberührt.",
   "c10045b02d70533f": "Alle Einträge entfernen",
   "49336f518559291d": "Globalen Standard verwenden",
   "fc1af5f5b59bca35": "Dieser Checkout ist im ausgewählten Projekt und in der ausgewählten Umgebung nicht mehr verfügbar.",
