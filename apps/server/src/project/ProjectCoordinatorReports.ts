@@ -1,8 +1,16 @@
-import { CommandId, MessageId, type MilestoneEvent } from "@t3tools/contracts";
+import {
+  CommandId,
+  MessageId,
+  type MilestoneEvent,
+  MilestoneId,
+  type ProjectId,
+  type ThreadId,
+} from "@t3tools/contracts";
 import { reportLabel } from "@t3tools/provider-core/server/notification";
 import { formatThreadLink } from "@t3tools/shared/threadLinks";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -20,17 +28,28 @@ const RESULT_MAX_LENGTH = 600;
 
 type Report = Extract<MilestoneEvent, { type: "thread.run_settled" | "thread.needs_input" }>;
 
+const SETTLED_RUN_STATUSES: ReadonlySet<string> = new Set([
+  "completed",
+  "failed",
+  "interrupted",
+  "cancelled",
+]);
+
+const reportMessageId = (milestoneId: string) =>
+  MessageId.make(`message:coordinator-report:${milestoneId}`);
+
 /**
  * Tells a project's coordinator when one of the project's agent-created threads ends a turn or
  * asks the user something. Reports queue behind the coordinator's running turn through the engine,
- * so a busy coordinator reads them after it; milestones are not durable, so reports lost to a
- * restart are not replayed.
+ * so a busy coordinator reads them after it. Milestones are not durable, so on start each member
+ * thread's last settled turn is reported again unless the coordinator already has that report.
  */
 export class ProjectCoordinatorReports extends Context.Service<
   ProjectCoordinatorReports,
   {
     readonly start: () => Effect.Effect<void, never, Scope.Scope>;
     readonly handle: (event: MilestoneEvent) => Effect.Effect<void>;
+    readonly recover: () => Effect.Effect<void>;
   }
 >()("t3/project/ProjectCoordinatorReports") {}
 
@@ -82,7 +101,7 @@ const make = Effect.gen(function* () {
         type: "message.dispatch",
         commandId: CommandId.make(`server:coordinator-report:${event.id}`),
         threadId: coordinatorThreadId,
-        messageId: MessageId.make(`message:coordinator-report:${event.id}`),
+        messageId: reportMessageId(event.id),
         text,
         notification: {
           source: { kind: "system" },
@@ -106,6 +125,63 @@ const make = Effect.gen(function* () {
       ),
   );
 
+  const recoverProject = Effect.fnUntraced(function* (
+    projectId: ProjectId,
+    coordinatorThreadId: ThreadId,
+  ) {
+    const coordinator = yield* projections.getThreadRecords(coordinatorThreadId, []);
+    const members = yield* projections.listActiveThreads(projectId);
+    for (const member of members) {
+      if (member.id === coordinatorThreadId || member.delegatedFrom != null) continue;
+      if (member.lineage.relationshipToParent === "subagent") continue;
+      const { thread, runs } = yield* projections.getThreadRecords(member.id, ["runs"]);
+      if (thread.createdBy !== "agent") continue;
+      const last = runs.reduce<(typeof runs)[number] | undefined>(
+        (latest, run) => (latest === undefined || run.ordinal > latest.ordinal ? run : latest),
+        undefined,
+      );
+      // A thread still working reports when its current turn settles.
+      if (last?.completedAt == null || last.startedAt === null) continue;
+      if (!SETTLED_RUN_STATUSES.has(last.status)) continue;
+      if (DateTime.isLessThan(last.completedAt, coordinator.thread.createdAt)) continue;
+      const milestoneId = `thread.run_settled:${last.id}`;
+      const reported = yield* projections.getMessagesById(coordinatorThreadId, [
+        reportMessageId(milestoneId),
+      ]);
+      if (reported.size > 0) continue;
+      yield* handle({
+        id: MilestoneId.make(milestoneId),
+        occurredAt: DateTime.formatIso(last.completedAt),
+        projectId,
+        threadId: member.id,
+        parentThreadId: member.lineage.parentThreadId,
+        actor: { type: "agent", id: last.providerInstanceId },
+        isSubagentChild: false,
+        type: "thread.run_settled",
+        runId: last.id,
+        outcome: last.status as Extract<Report, { type: "thread.run_settled" }>["outcome"],
+      });
+    }
+  });
+
+  const recover: ProjectCoordinatorReports["Service"]["recover"] = Effect.fn(
+    "ProjectCoordinatorReports.recover",
+  )(function* () {
+    for (const project of yield* projects.list()) {
+      if (project.coordinatorThreadId == null || project.archivedAt != null) continue;
+      yield* recoverProject(project.id, project.coordinatorThreadId).pipe(
+        Effect.catchCause((cause) =>
+          Effect.logWarning("recovering project coordinator reports failed", {
+            projectId: project.id,
+            cause,
+          }),
+        ),
+      );
+    }
+  }, Effect.catchCause((cause) =>
+    Effect.logWarning("recovering project coordinator reports failed", { cause }),
+  ));
+
   const start: ProjectCoordinatorReports["Service"]["start"] = Effect.fn(
     "ProjectCoordinatorReports.start",
   )(function* () {
@@ -114,6 +190,8 @@ const make = Effect.gen(function* () {
         const events = yield* hub.subscribe({
           types: ["thread.run_settled", "thread.needs_input"],
         });
+        // After subscribing, so a turn settling meanwhile is still told; report ids dedupe.
+        yield* recover();
         yield* Stream.runForEach(events, handle);
       }).pipe(
         Effect.scoped,
@@ -124,7 +202,7 @@ const make = Effect.gen(function* () {
     );
   });
 
-  return ProjectCoordinatorReports.of({ start, handle });
+  return ProjectCoordinatorReports.of({ start, handle, recover });
 });
 
 export const layer = Layer.effect(ProjectCoordinatorReports, make);
