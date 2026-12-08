@@ -66,6 +66,8 @@ export const ProviderAdapterV2RuntimeProject = Schema.Struct({
   /** The project home, outside every repository; also one of `workspace.extraRoots`. */
   home: Schema.String,
   instructions: Schema.String,
+  /** Set on the project's coordinator thread, which gets the coordinator instructions. */
+  role: Schema.optional(Schema.Literal("coordinator")),
 });
 export type ProviderAdapterV2RuntimeProject = typeof ProviderAdapterV2RuntimeProject.Type;
 
@@ -82,7 +84,7 @@ export const ProviderAdapterV2RuntimePolicy = Schema.Struct({
   maxRuntimeMode: Schema.optional(RuntimeMode),
   workspace: Schema.optional(ProviderAdapterV2RuntimeWorkspace),
   /**
-   * The project's context, while the project has instructions. It is part of the thread's load
+   * The project's context, for every thread of a project. It is part of the thread's load
    * key, so a change reloads the provider thread: keep only rarely changing text here.
    */
   project: Schema.optional(ProviderAdapterV2RuntimeProject),
