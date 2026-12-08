@@ -2,13 +2,17 @@
 
 Cel: jedna rozmowa projektu, w której agent przyjmuje zadania, rozdziela je na pełne wątki w osobnych worktree i wraca z wynikami. Szacunek: 5–6 dni. Zależy od E1 i E2.
 
+Podział realizacji: E3.1, E3.2 i treść instrukcji z E3.4 nie zależą od pamięci i weszły przed E2 (część E3a). E3.3, E3.5, E3.6 i podpięcie roli koordynatora z E3.4 przychodzą po scaleniu E1 i E2 (część E3b).
+
 Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie do nowego albo istniejącego wątku, krótkie pytania załatwia w rozmowie, może najpierw zaproponować wątki; widzi raporty wątków, nie każdy ich krok. Model koordynatora i model nowych wątków ustawia się osobno.
 
 ## Tickety
 
 ### E3.1 Koordynator i cel w rekordzie projektu
 
-- [ ] Status
+- [x] Status
+
+- **Zrobione:** migracja `134_ProjectionProjectsCoordinator`, pola w `Project`, `OrchestrationProjectShell`, `ProjectUpdatePayload` i `project.meta-updated`. `t3_project_update` celowo pomija oba pola (bez zmiany tekstu widzianego przez model i bez evala); agent dostanie koordynatora przez metodę usługi z E3.3. `ProjectService.update` przyjmuje tylko wątek najwyższego poziomu z tego projektu. Usunięcie wątku czyści link przy odczycie (`ProjectStore` sprawdza, czy wątek istnieje); kolejna aktualizacja projektu zapisuje to w wierszu. `goal` ma limit 500 znaków, bo jedzie w każdej migawce projektu.
 
 - **Cel:** projekt wie, który wątek jest jego koordynatorem.
 - **Zmiany:**
@@ -21,7 +25,10 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.2 Model koordynatora
 
-- [ ] Status
+- [x] Status
+
+- **Zrobione:** ustawienie i kontrolka w sekcji „Coordinator” ustawień projektu (`ProjectCoordinatorSettings.tsx`). `null` znaczy „Automatic”; wartość domyślną (Claude Opus albo `defaultModelSelection` projektu) wylicza E3.3 przy zakładaniu koordynatora, podobnie krok 3 (aktualizacja wątku koordynatora po zmianie).
+- **Różnica względem planu:** lista wyboru pokazuje wszystkie providery. Informacja o MCP (`supportsMcpTools`) istnieje tylko w adapterach serwera, klient jej nie dostaje. Filtr wymaga nowego pola w kontraktach providera; do decyzji w E3.3.
 
 - **Cel:** użytkownik wybiera providera, model i opcje koordynatora w ustawieniach projektu.
 - **Zmiany:** `packages/contracts/src/settings.ts`: `coordinatorModelSelection` w pięciu miejscach, w których występuje `reviewGuideModelSelection` (`PROJECT_SCOPED_SERVER_SETTING_KEYS`, `ProjectSettingsOverrides`, `NULLABLE_PROJECT_SETTINGS_OVERRIDES`, ustawienia serwera, patch). Kontrolka wzorem wyboru modelu w `apps/web/src/components/settings/SourceControlWritingSettings.tsx`, na mechanizmie `scopedSettings.ts`.
@@ -49,7 +56,10 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.4 Instrukcje koordynatora
 
-- [ ] Status
+- [ ] Status (częściowo: treść gotowa, podpięcie roli po E1)
+
+- **Zrobione:** `T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS` i `projectCoordinatorInstructions(project)` w `orchestrationInstructions.ts`, test rozmiaru sekcji (< 3600 B).
+- **Zostaje (E3b, po scaleniu E1):** `role?: "coordinator"` w `ProviderAdapterV2RuntimeProject` z E1, ustawiane w `RuntimePolicy.resolve`, gdy `project.coordinatorThreadId === threadId`; `buildRuntimeInstructions` dokleja `projectCoordinatorInstructions(runtime.project)`. E1 ustawia `runtimePolicy.project` tylko przy niepustych instrukcjach; koordynator potrzebuje go zawsze, więc ten warunek trzeba poluzować.
 
 - **Cel:** wątek koordynatora zachowuje się jak koordynator u każdego providera z narzędziami T3.
 - **Zmiany:**
@@ -93,6 +103,7 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 - **Cel:** zmierzyć, czy model trzyma rolę.
 - **Przypadki:** deleguje zamiast kodować; używa worktree; kontynuację kieruje do istniejącego wątku; na „zaproponuj” nie uruchamia wątków; po uruchomieniu kończy turę zamiast odpytywać.
 - **Kroki:** przypadki w `evals/mcp-tool-use/cases`; porównaj z wynikiem bazowym przez `--baseline`.
+- **Uwaga:** harness `evals/mcp-tool-use/run.ts` nie importuje `orchestrationInstructions.ts`, a przypadek nie ma pola na rolę projektu. Potrzebny jest hak, który dokleja `projectCoordinatorInstructions({ role: "coordinator" })`, oraz klucze API.
 - **Szacunek:** 0,5 dnia.
 
 ## Poza zakresem etapu

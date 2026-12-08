@@ -122,6 +122,10 @@ vi.mock(import("./ProjectDefaultsSettings"), async (original) => ({
   ...(await original()),
   ProjectDefaultsSettings: (() => null) as never,
 }));
+vi.mock(import("./ProjectCoordinatorSettings"), async (original) => ({
+  ...(await original()),
+  ProjectCoordinatorSettings: (() => null) as never,
+}));
 vi.mock(import("./ProjectActionsSettings"), async (original) => ({
   ...(await original()),
   ProjectActionsSettings: (() => <div data-testid="project-actions" />) as never,

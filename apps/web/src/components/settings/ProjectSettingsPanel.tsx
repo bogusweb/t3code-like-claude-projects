@@ -52,6 +52,7 @@ import {
   ProjectFaviconPickerDialog,
 } from "./ProjectFaviconPickerDialog";
 import { ProjectActionsSettings } from "./ProjectActionsSettings";
+import { ProjectCoordinatorSettings } from "./ProjectCoordinatorSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectInstructionsSettings } from "./ProjectInstructionsSettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
@@ -692,6 +693,7 @@ function ProjectDetail({
         </SettingsSection>
         <ProjectInstructionsSettings members={group.memberProjects} />
         <ProjectDefaultsSettings category="project" />
+        <ProjectCoordinatorSettings />
         <ProjectActionsSettings />
         <ProjectRepositoriesSettings members={group.memberProjects} />
         <ProjectWorktreeLayoutSettings members={group.memberProjects} />

@@ -3,6 +3,8 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
+  T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS,
+  projectCoordinatorInstructions,
   t3AcpPromptWithInstructions,
   t3OrchestrationPrompt,
   t3OrchestrationSystemPrompt,
@@ -73,5 +75,18 @@ describe("T3 device instructions", () => {
     assert.include(withProxy, "including `delegate_task`");
     assert.include(withProxy, "tool_call({ name, arguments })");
     assert.notInclude(t3AcpPromptWithInstructions({ prompt: "Hi.", state }), "tool_call(");
+  });
+});
+
+describe("T3 project coordinator instructions", () => {
+  it("apply only to the coordinator and fit Codex's entry limit", () => {
+    assert.equal(
+      projectCoordinatorInstructions({ role: "coordinator" }),
+      T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS,
+    );
+    assert.equal(projectCoordinatorInstructions({ role: "member" }), "");
+    assert.equal(projectCoordinatorInstructions({}), "");
+    assert.equal(projectCoordinatorInstructions(null), "");
+    assert.isBelow(new TextEncoder().encode(T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS).length, 3600);
   });
 });
