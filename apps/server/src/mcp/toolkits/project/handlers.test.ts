@@ -32,6 +32,8 @@ import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementSer
 import * as ServerConfig from "../../../config.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ProjectHome from "../../../project/ProjectHome.ts";
+import * as ProjectMemory from "../../../project/ProjectMemory.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
@@ -1074,5 +1076,78 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
       code: "invalid_request",
       message: expect.stringMatching(/scratch|no project/i),
     });
+  }),
+);
+
+it.effect("a subagent reads the project's memory but only the thread that started it saves", () =>
+  Effect.gen(function* () {
+    const saved: Array<string> = [];
+    const callAs = Effect.fn("test.callAs")(function* (
+      lineage: "subagent" | "root",
+      params: typeof ProjectToolkit.tools.t3_project_context.parametersSchema.Type,
+    ) {
+      const harness = clientLaunchHarness({
+        runtimeModeCeiling: "full-access",
+        launched: [],
+        callerThread: {
+          id: ThreadId.make(`thread:${lineage}`),
+          projectId: ProjectId.make("project:client-target"),
+          modelSelection: {
+            instanceId: ProviderInstanceId.make("claudeAgent"),
+            model: "claude-opus",
+          },
+          lineage: { relationshipToParent: lineage === "subagent" ? "subagent" : null },
+          delegatedFrom: null,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          activeRunId: `run:${lineage}`,
+          archivedAt: null,
+          deletedAt: null,
+        } as unknown as OrchestrationV2ThreadShell,
+      });
+      const dependencies = Layer.mergeAll(
+        harness.dependencies,
+        Layer.mock(ProjectHome.ProjectHome)({ pathFor: (id) => `/project-homes/${id}` }),
+        Layer.mock(ProjectMemory.ProjectMemory)({
+          save: (_projectId, note) =>
+            Effect.sync(() => {
+              saved.push(note.title);
+              return {
+                slug: "stack",
+                title: note.title,
+                description: note.description,
+                sizeBytes: 1,
+                updatedAt: "2026-01-01T00:00:00.000Z",
+              };
+            }),
+        }),
+      );
+      const toolkit = yield* ProjectToolkit.pipe(
+        Effect.provide(
+          McpToolAccess.HandlersLayer.layer(ProjectHandlers.layer).pipe(
+            Layer.provide(dependencies),
+          ),
+        ),
+      );
+      const result = yield* toolkit
+        .handle("t3_project_context", params)
+        .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(dependencies));
+      return result.at(-1)?.result;
+    });
+    const note = { action: "memory_save", title: "Stack", body: "Effect v4" } as const;
+    const otherProject = ProjectId.make("project:other");
+
+    expect(yield* callAs("subagent", note)).toMatchObject({ code: "capability_denied" });
+    expect(saved).toEqual([]);
+    expect(yield* callAs("root", { ...note, projectId: otherProject })).toMatchObject({
+      code: "capability_denied",
+    });
+    expect(yield* callAs("root", { action: "read", projectId: otherProject })).toMatchObject({
+      code: "capability_denied",
+    });
+    expect(saved).toEqual([]);
+    expect(yield* callAs("root", note)).toMatchObject({ slug: "stack" });
+    expect(saved).toEqual(["Stack"]);
   }),
 );
