@@ -80,9 +80,15 @@ export function planProjectRemoval<
             msg("Any archived threads are deleted from T3 Code. Provider sessions are kept."),
           ),
         ]),
-    isWholeGroup && !hasOtherMembers
-      ? resolve(msg("This removes only the project entries, not the files on disk."))
-      : resolve(msg("Other entries in this grouped project are unaffected.")),
+    // Each removed entry is a project record, and deleting one deletes its project home.
+    resolve(
+      msg(
+        "Project instructions, memory and project files are deleted. The folder on disk is kept.",
+      ),
+    ),
+    ...(isWholeGroup && !hasOtherMembers
+      ? []
+      : [resolve(msg("Other entries in this grouped project are unaffected."))]),
     resolve(msg("This action cannot be undone.")),
   ].join("\n");
 

@@ -13,6 +13,7 @@ import {
 } from "@t3tools/contracts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -148,6 +149,37 @@ it.effect("reports a member thread's settled turn to the coordinator once, never
     assert.equal(
       delivered[0]!.id,
       MessageId.make("message:coordinator-report:thread.run_settled:run:member"),
+    );
+
+    // A turn that settled while no milestone reached the service, as across a restart.
+    yield* orchestrator.dispatch({
+      type: "message.dispatch",
+      commandId: CommandId.make("start:reports-member"),
+      threadId: memberId,
+      messageId: MessageId.make("message:reports-member"),
+      text: "Fix it",
+      attachments: [],
+      dispatchMode: { type: "start_immediately" },
+      createdBy: "agent",
+      creationSource: "mcp",
+    });
+    const run = (yield* projections.getThreadRecords(memberId, ["runs"])).runs[0]!;
+    const now = yield* DateTime.now;
+    yield* projections.apply({
+      id: EventId.make("event:reports-member-done"),
+      threadId: memberId,
+      occurredAt: now,
+      type: "run.updated",
+      runId: run.id,
+      payload: { ...run, status: "completed", startedAt: now, completedAt: now },
+    });
+    yield* reports.recover();
+    yield* reports.recover();
+    const recovered = yield* coordinatorMessages;
+    assert.lengthOf(recovered, 2);
+    assert.equal(
+      recovered[1]!.id,
+      MessageId.make(`message:coordinator-report:thread.run_settled:${run.id}`),
     );
   }).pipe(Effect.provide(layerTest)),
 );

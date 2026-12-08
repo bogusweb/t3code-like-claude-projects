@@ -18,11 +18,14 @@ import { randomUuidV4 } from "@t3tools/provider-core/server/randomUuid";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
 
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ProjectService from "./ProjectService.ts";
 
@@ -46,6 +49,8 @@ export class ProjectCoordinator extends Context.Service<
     readonly disable: (input: {
       readonly projectId: ProjectId;
     }) => Effect.Effect<Project, ProjectCoordinatorError>;
+    /** Clears the project's link when its coordinator thread is deleted, so clients see it off. */
+    readonly start: () => Effect.Effect<void, never, Scope.Scope>;
   }
 >()("t3/project/ProjectCoordinator") {}
 
@@ -166,7 +171,43 @@ const make = Effect.gen(function* () {
     return updated;
   });
 
+  // The store already hides a link to a deleted thread; this update tells connected clients.
+  const releaseDeleted = Effect.fn("ProjectCoordinator.releaseDeleted")(function* (
+    projectId: ProjectId,
+  ) {
+    const project = yield* readProject(projectId);
+    if (project.coordinatorThreadId != null) return;
+    yield* projects
+      .update({ projectId, commandId: yield* newCommandId(), coordinatorThreadId: null })
+      .pipe(Effect.mapError(failed(projectId)));
+  });
+
+  const start = Effect.fn("ProjectCoordinator.start")(function* () {
+    yield* forkParked(
+      Stream.runForEach(threads.streamDomainEvents, (event) => {
+        // Coordinators are the only system-created threads a project links to.
+        if (event.type !== "thread.deleted" || event.payload.createdBy !== "system") {
+          return Effect.void;
+        }
+        const projectId = event.payload.projectId;
+        return lock.withPermits(1)(releaseDeleted(projectId)).pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("clearing a deleted project coordinator failed", {
+              projectId,
+              cause,
+            }),
+          ),
+        );
+      }).pipe(
+        Effect.catchCause((cause) =>
+          Effect.logWarning("project coordinator event stream failed", { cause }),
+        ),
+      ),
+    );
+  });
+
   return ProjectCoordinator.of({
+    start,
     enable: Effect.fn("ProjectCoordinator.enableLocked")((input: EnableCoordinatorInput) =>
       lock.withPermits(1)(enable(input)),
     ),
