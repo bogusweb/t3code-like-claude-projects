@@ -81,10 +81,10 @@ Wzorzec z Claude Projects: koordynator sam nie wykonuje pracy; kieruje zadanie d
 
 ### E3.5 Usługa `ProjectCoordinatorReports`
 
-- [x] Status (bez kroku 5)
+- [x] Status
 
 - **Zrobione:** usługa i warstwa w `server.ts`, kroki 1–3. Raport idzie przez `message.dispatch` z `queue_after_active`, więc silnik sam ustawia go za bieżącą turą koordynatora; zamiast jednej wiadomości zbiorczej (krok 4) przychodzi kilka kolejnych. Identyfikatory komendy i wiadomości pochodzą z id milestone, więc powtórka nie dubluje raportu. Treści pytania nie ma w rekordzie żądania: raport podaje, jak ją odczytać (`t3_pending_request`).
-- **Zostaje:** krok 5 (raport zbiorczy po restarcie serwera). Raporty zgubione przez restart nie są odtwarzane.
+- **Krok 5 (E5):** przy starcie serwera `recover()` przechodzi po projektach z koordynatorem i dla każdego wątku członkowskiego bierze ostatnią zakończoną turę z magazynu przebiegów. Jeśli koordynator nie ma jeszcze raportu o tym samym id wiadomości, raport idzie tą samą drogą co z milestone. Zamiast jednej wiadomości zbiorczej przychodzi raport na wątek. Pytania do użytkownika (`needs_input`) nie są odtwarzane: zostają widoczne w Overview w grupie „Waiting on you”.
 
 - **Cel:** koordynator dowiaduje się o zakończeniu tury wątku i o pytaniu do użytkownika bez odpytywania.
 - **Tło:** T3 wybudza rodzica tylko po zadaniach `delegate_task` (`wakesCaller` w `OrchestratorMcpService.ts`). Wątek z `t3_thread_launch` nie wybudza nikogo.
