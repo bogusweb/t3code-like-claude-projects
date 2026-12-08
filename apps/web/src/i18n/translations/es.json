@@ -23094,5 +23094,11 @@
   "c3366b6122c335b4": "Leer una nota de la memoria del proyecto",
   "08bb3738eef1a680": "Recordar una nota en la memoria del proyecto",
   "b6bb9010cf5c7495": "Olvidar una nota de la memoria del proyecto",
-  "9a0d6b3421f71ef0": "Actualizar las instrucciones del proyecto"
+  "9a0d6b3421f71ef0": "Actualizar las instrucciones del proyecto",
+  "cd1f7cf62373f0b6": "Activar coordinador",
+  "7b0aa21dde485b57": "Abrir",
+  "6e72b92e66f4b7a5": "Coordinator",
+  "845bdb0aaaeaeeb5": "Un hilo fijado que planifica el trabajo y lanza los demás hilos de este proyecto.",
+  "3c93c9bb08f7f53d": "Inicia un hilo fijado que planifica el trabajo y lanza los demás hilos de este proyecto. Al desactivarlo se desfija y se conserva su historial.",
+  "c4df0860272cdbb7": "proyecto coordinador activar desactivar orquestador agente hilo"
 }

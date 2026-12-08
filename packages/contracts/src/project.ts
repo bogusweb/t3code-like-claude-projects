@@ -3,6 +3,7 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as Struct from "effect/Struct";
 import { RepositoryIdentity, ThreadEnvMode } from "./environment.ts";
 import { ModelSelection } from "./modelSelection.ts";
+import { RuntimeMode } from "./providerPolicy.ts";
 import {
   CommandId,
   ForwardCompatibleUnion,
@@ -280,6 +281,26 @@ export class ProjectMutationError extends Schema.TaggedError<ProjectMutationErro
     cause: Schema.optional(Schema.Defect()),
   },
 ) {}
+
+export const ProjectSetCoordinatorInput = Schema.Struct({
+  projectId: ProjectId,
+  enabled: Schema.Boolean,
+  /** Read only when enabling; defaults to the project's default mode. */
+  runtimeMode: Schema.optional(RuntimeMode),
+});
+export type ProjectSetCoordinatorInput = typeof ProjectSetCoordinatorInput.Type;
+
+export class ProjectCoordinatorError extends Schema.TaggedError<ProjectCoordinatorError>()(
+  "ProjectCoordinatorError",
+  {
+    projectId: ProjectId,
+    detail: Schema.String,
+  },
+) {
+  override get message(): string {
+    return this.detail;
+  }
+}
 
 export const ProjectEntryKind = Schema.Literals(["file", "directory"]);
 export type ProjectEntryKind = typeof ProjectEntryKind.Type;
