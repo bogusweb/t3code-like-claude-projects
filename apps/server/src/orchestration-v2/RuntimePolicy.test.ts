@@ -9,6 +9,7 @@ import {
   type RuntimeMode,
   type ServerProvider,
   ThreadId,
+  ProjectContextError,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -107,7 +108,8 @@ const layerWithPolicy = (
     Layer.provide(
       Layer.mock(ProjectHome.ProjectHome)({
         pathFor: (projectId) => `/project-homes/${projectId}`,
-        runtimeContext: () => Effect.undefined,
+        runtimeContext: () =>
+          Effect.fail(new ProjectContextError({ operation: "read", detail: "No project home." })),
       }),
     ),
     Layer.provide(
