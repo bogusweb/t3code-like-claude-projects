@@ -8,7 +8,7 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 
 ### E1.1 Usługa `ProjectHome`
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** jedno miejsce, które zna ścieżkę domu projektu i dba o jego cykl życia.
 - **Zmiany:**
@@ -26,7 +26,7 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 
 ### E1.2 Odczyt i zapis instrukcji
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** klient i agent mogą przeczytać i zmienić `INSTRUCTIONS.md`.
 - **Zmiany:**
@@ -36,12 +36,13 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 - **Kroki:**
   1. Zapis atomowy: plik tymczasowy i `rename`.
   2. Tekst dłuższy niż limit jest odrzucany przy zapisie. Plik zmieniony ręcznie ponad limit jest ucinany przy odczycie, z dopiskiem o ucięciu.
+- **Wynik:** odczyt i zapis są w `ProjectHome`, bez osobnego `ProjectContext.ts`, żeby dom projektu znała jedna usługa.
 - **Akceptacja:** zapis z jednego klienta jest widoczny w drugim po ponownym otwarciu panelu; brak pliku oznacza puste instrukcje.
 - **Szacunek:** 0,5 dnia.
 
 ### E1.3 `runtimePolicy.project` i blok projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** instrukcje i ścieżka domu projektu trafiają do polityki uruchomieniowej każdego wątku.
 - **Zmiany:**
@@ -60,7 +61,7 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 
 ### E1.4 Adaptery spoza wspólnej drogi
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** Claude, Codex i Pi dostają ten sam blok własnym kanałem.
 - **Zmiany:**
@@ -71,10 +72,11 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 - **Akceptacja:** każdy provider z macierzy odpowiada treścią instrukcji na pytanie kontrolne.
 - **Dowód:** ręczna macierz w opisie PR; dla Codexa wiersz testu podziału na wpisy.
 - **Szacunek:** 1–1,5 dnia.
+- **Wynik:** Claude i Codex zmienione, Pi przez plik sesji; ACP, fx, Kiro, Antigravity, Muse, Cursor, Grok i OpenCode działają same przez wspólny `buildRuntimeInstructions`. Pytanie kontrolne sprawdzone tylko na `Replay (dev)`; prawdziwi providerzy niezweryfikowani (brak subskrypcji, patrz E0).
 
 ### E1.5 UI: instrukcje w ustawieniach projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** użytkownik edytuje instrukcje w web i desktop.
 - **Zmiany:** nowy panel w `apps/web/src/components/settings/`, podpięty w `ProjectSettingsPanel.tsx` (trasa `/settings/projects`).
@@ -88,9 +90,10 @@ Wzorzec z Claude Projects: instrukcje do 16 000 znaków trafiają do każdego no
 
 ### E1.6 Eval instrukcji projektu
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** sprawdzić, że model stosuje instrukcje projektu i nie myli ich z regułami repozytorium.
 - **Zmiany:** przypadki w `evals/mcp-tool-use/cases` według [evals/README.md](../evals/README.md); eval importuje tekst bloku ze źródła.
+- **Wynik:** przypadki w `evals/mcp-tool-use/cases/project-instructions.ndjson`; dry-run potwierdza, że prawdziwy blok `<project_context>` trafia do żądania. Przebiegu z modelem nie uruchomiono (brak klucza API w środowisku).
 - **Przypadki:** instrukcja „branch od `develop`” przy repo, którego `AGENTS.md` milczy; instrukcja sprzeczna z `AGENTS.md` (oczekiwane: agent nazywa konflikt).
 - **Szacunek:** 0,5 dnia.
