@@ -8522,7 +8522,7 @@
   "d4c2ae84e841347e": ["To usuwa ", ["count"], " zgrupowanych wpisów projektów."],
   "883dcb0264d65bf1": "Te wątki i wszystkie zarchiwizowane wątki zostają usunięte z T3 Code. Sesje dostawców są zachowane.",
   "f8991a490732b907": "Wszystkie zarchiwizowane wątki zostają usunięte z T3 Code. Sesje dostawców są zachowane.",
-  "bebcd316dae945d9": "To usuwa tylko wpisy projektów, a nie pliki na dysku.",
+  "28d51c73495e7ef9": "Instrukcje, pamięć i pliki projektu zostaną usunięte. Folder na dysku zostaje.",
   "35dbd4fa0d95b57e": "Inne wpisy w tym zgrupowanym projekcie pozostają bez zmian.",
   "0e54bead1984a4c7": "Tej akcji nie można cofnąć.",
   "fc2ffe5f298d89fa": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę albo wyjdź i otwórz ponownie T3 Code.",
@@ -12994,31 +12994,21 @@
   "ae211d5b43d0bd29": "Ukrywa projekt w listach wyboru projektów. Wątki i pliki są zachowywane.",
   "fbc4eeaff3065c7c": "Niebezpieczeństwo",
   "728196a992e71c49": "Usuń ten projekt wszędzie",
-  "d58cd2a76b084587": "Usuwa wpisy checkoutu wybranej maszyny i ich wątki. Inne maszyny i pliki na dysku pozostają nietknięte.",
-  "d99a4e78be52f928": [
+  "17bd508f94ccdd5f": "Usuwa wpisy checkoutu wybranego komputera, ich wątki oraz ich instrukcje, pamięć i pliki projektu. Inne komputery i foldery na dysku pozostają nienaruszone.",
+  "ca034b6b342d6e05": [
     [
       "count",
       "plural",
       {
-        "few": [
-          "Usuwa wszystkie ",
-          ["count"],
-          " wpisy checkoutów i ich wątki na każdej maszynie. Pliki na dysku pozostają nietknięte."
-        ],
-        "many": [
-          "Usuwa wszystkie ",
-          ["count"],
-          " wpisów checkoutów i ich wątki na każdej maszynie. Pliki na dysku pozostają nietknięte."
-        ],
         "other": [
-          "Usuwa wszystkie ",
+          "Usuwa wszystkie wpisy checkoutu (",
           ["count"],
-          " wpisów checkoutów i ich wątki na każdej maszynie. Pliki na dysku pozostają nietknięte."
+          ") na każdym komputerze wraz z ich wątkami, instrukcjami, pamięcią i plikami projektu. Foldery na dysku pozostają nienaruszone."
         ]
       }
     ]
   ],
-  "d179fae673996bf1": "Usuwa wpis projektu i jego wątki. Pliki na dysku pozostają nietknięte.",
+  "4da4a7e50f139b30": "Usuwa wpis projektu, jego wątki oraz jego instrukcje, pamięć i pliki projektu. Folder na dysku pozostaje nienaruszony.",
   "f6847180c0cc3391": ["Usuń checkout ", ["path"]],
   "82c158f932fbb0db": "Wybierz projekt filtrem powyżej, aby zarządzać jego nazwą, checkoutami i usuwaniem.",
   "fa38c677c3af4f00": "Ten projekt nie ma checkoutu na wybranych połączonych środowiskach. Zmień filtr powyżej.",
