@@ -3404,7 +3404,7 @@
   "d4c2ae84e841347e": ["Isto remove ", ["count"], " entradas de projeto agrupadas."],
   "883dcb0264d65bf1": "Essas threads e as threads arquivadas são excluídas do T3 Code. As sessões do provedor são mantidas.",
   "f8991a490732b907": "As threads arquivadas são excluídas do T3 Code. As sessões do provedor são mantidas.",
-  "bebcd316dae945d9": "Isto remove apenas as entradas do projeto, não os arquivos no disco.",
+  "28d51c73495e7ef9": "As instruções, a memória e os arquivos do projeto são excluídos. A pasta no disco é mantida.",
   "35dbd4fa0d95b57e": "As outras entradas deste projeto agrupado não são afetadas.",
   "0e54bead1984a4c7": "Esta ação não pode ser desfeita.",
   "fc2ffe5f298d89fa": "Esta sessão do ambiente não é mais válida (invalid_credential). Atualize a página ou feche e reabra o T3 Code.",
@@ -17932,22 +17932,21 @@
   "49acdb7e15af8e7b": "Zona de perigo",
   "a7e28cc09bb85621": "Remover checkout",
   "728196a992e71c49": "Remover este projeto de todos os lugares",
-  "d58cd2a76b084587": "Exclui as entradas de checkout da máquina selecionada e as threads delas. Outras máquinas e os arquivos no disco não são afetados.",
-  "d99a4e78be52f928": [
+  "17bd508f94ccdd5f": "Exclui as entradas de checkout da máquina selecionada, suas threads e suas instruções, memória e arquivos do projeto. Outras máquinas e as pastas no disco não são alteradas.",
+  "ca034b6b342d6e05": [
     [
       "count",
       "plural",
       {
-        "one": "Exclui a entrada de checkout e as threads dela em todas as máquinas. Os arquivos no disco não são afetados.",
         "other": [
           "Exclui todas as ",
           ["count"],
-          " entradas de checkout e as threads delas em todas as máquinas. Os arquivos no disco não são afetados."
+          " entradas de checkout em todas as máquinas, com suas threads e suas instruções, memória e arquivos do projeto. As pastas no disco não são alteradas."
         ]
       }
     ]
   ],
-  "d179fae673996bf1": "Exclui a entrada do projeto e as threads dela. Os arquivos no disco não são afetados.",
+  "4da4a7e50f139b30": "Exclui a entrada do projeto, suas threads e suas instruções, memória e arquivos do projeto. A pasta no disco não é alterada.",
   "c10045b02d70533f": "Remover todas as entradas",
   "49336f518559291d": "Usar o padrão global",
   "fc1af5f5b59bca35": "Este checkout não está mais disponível no projeto e no ambiente selecionados.",
