@@ -3427,7 +3427,7 @@
   "d4c2ae84e841347e": ["Cela retire ", ["count"], " entrées de projet regroupées."],
   "883dcb0264d65bf1": "Ces fils et tous les fils archivés sont supprimés de T3 Code. Les sessions du fournisseur sont conservées.",
   "f8991a490732b907": "Tous les fils archivés sont supprimés de T3 Code. Les sessions du fournisseur sont conservées.",
-  "bebcd316dae945d9": "Cela retire uniquement les entrées de projet, pas les fichiers sur le disque.",
+  "28d51c73495e7ef9": "Les instructions, la mémoire et les fichiers du projet sont supprimés. Le dossier sur le disque est conservé.",
   "35dbd4fa0d95b57e": "Les autres entrées de ce projet regroupé ne sont pas affectées.",
   "0e54bead1984a4c7": "Cette action est irréversible.",
   "fc2ffe5f298d89fa": "Cette session d’environnement n’est plus valide (invalid_credential). Actualisez la page ou quittez et rouvrez T3 Code.",

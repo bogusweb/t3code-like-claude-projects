@@ -107,5 +107,8 @@ Traps that have broken multiple adapters:
   settle open tool calls, subagents, and pending requests.
 - **Usage limits.** Classify quota/rate-limit errors as `usage_limit` (with reset time when
   available) rather than generic failures.
+- **Project context rides in `runtimePolicy`.** The provider thread load key covers the whole
+  policy, so any change to the project block (instructions, coordinator role) reloads the provider
+  thread on its next turn. Keep data that changes often, such as the memory index, out of it.
 - **Symlinked workspaces.** Test symlinked paths (such as macOS `/tmp`); providers that compare
   canonical paths break if cwd handling disagrees.
