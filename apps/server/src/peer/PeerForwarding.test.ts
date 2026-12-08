@@ -35,6 +35,7 @@ import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as ProjectHome from "../project/ProjectHome.ts";
+import * as ProjectCoordinator from "../project/ProjectCoordinator.ts";
 import * as ProjectMemory from "../project/ProjectMemory.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -359,6 +360,7 @@ const makeLaptop = Effect.gen(function* () {
         Layer.mock(ProjectService.ProjectService)({}),
         Layer.mock(ProjectHome.ProjectHome)({ pathFor: (id) => `/project-homes/${id}` }),
         Layer.mock(ProjectMemory.ProjectMemory)({}),
+        Layer.mock(ProjectCoordinator.ProjectCoordinator)({}),
         Layer.mock(ProjectCloneTracker.ProjectCloneTracker)({}),
         Layer.mock(SecretRequests.SecretRequests)({}),
         ServerSettings.layerTest(),

@@ -46,6 +46,7 @@ import { PreviewBrowser } from "../preview/PreviewBrowser.ts";
 import { ManagedProjectFolders } from "../project/ManagedProjectFolders.ts";
 import { ProjectCloneTracker } from "../project/ProjectCloneTracker.ts";
 import { ProjectHome } from "../project/ProjectHome.ts";
+import { ProjectCoordinator } from "../project/ProjectCoordinator.ts";
 import { ProjectMemory } from "../project/ProjectMemory.ts";
 import { ProjectService } from "../project/ProjectService.ts";
 import { ProjectSetupScriptRunner } from "../project/ProjectSetupScriptRunner.ts";
@@ -95,6 +96,7 @@ const toolHandlerServices = Layer.mergeAll(
   Layer.mock(ProjectService)({}),
   Layer.mock(ProjectHome)({ pathFor: () => "" }),
   Layer.mock(ProjectMemory)({}),
+  Layer.mock(ProjectCoordinator)({}),
   Layer.mock(ProjectSetupScriptRunner)({}),
   Layer.mock(ProviderAdapterRegistryV2)({}),
   Layer.mock(ProviderRegistry)({}),

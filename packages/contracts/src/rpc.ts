@@ -514,7 +514,13 @@ import {
   SourceControlSignInResult,
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
-import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  Project,
+  ProjectCoordinatorError,
+  ProjectMutation,
+  ProjectMutationError,
+  ProjectSetCoordinatorInput,
+} from "./project.ts";
 import {
   ProjectContextError,
   ProjectFileList,
@@ -535,6 +541,7 @@ export const WS_METHODS = {
   projectsSearchEntries: "projects.searchEntries",
   projectsWriteFile: "projects.writeFile",
   projectsMutate: "projects.mutate",
+  projectsSetCoordinator: "projects.setCoordinator",
   projectsEnsureScratch: "projects.ensureScratch",
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
@@ -1850,6 +1857,12 @@ const WsProjectsMutateRpc = Rpc.make(WS_METHODS.projectsMutate, {
   error: Schema.Union([ProjectMutationError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectsSetCoordinatorRpc = Rpc.make(WS_METHODS.projectsSetCoordinator, {
+  payload: ProjectSetCoordinatorInput,
+  success: Project,
+  error: Schema.Union([ProjectCoordinatorError, EnvironmentAuthorizationError]),
+});
+
 const WsProjectsEnsureScratchRpc = Rpc.make(WS_METHODS.projectsEnsureScratch, {
   payload: Schema.Struct({}),
   success: ProjectEnsureScratchResult,
@@ -2917,6 +2930,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsRemoveMemoryNoteRpc,
   WsProjectsListFilesRpc,
   WsProjectsMutateRpc,
+  WsProjectsSetCoordinatorRpc,
   WsShellOpenInEditorRpc,
   WsFilesystemBrowseRpc,
   WsWorkspaceListFoldersRpc,

@@ -22808,5 +22808,11 @@
   "c3366b6122c335b4": "Read a project memory note",
   "08bb3738eef1a680": "Remember a project memory note",
   "b6bb9010cf5c7495": "Forget a project memory note",
-  "9a0d6b3421f71ef0": "Update the project instructions"
+  "9a0d6b3421f71ef0": "Update the project instructions",
+  "cd1f7cf62373f0b6": "Enable coordinator",
+  "7b0aa21dde485b57": "Open",
+  "6e72b92e66f4b7a5": "Coordinator",
+  "845bdb0aaaeaeeb5": "A pinned thread that plans work and runs the other threads of this project.",
+  "3c93c9bb08f7f53d": "Starts a pinned thread that plans work and runs this project's other threads. Disabling unpins it and keeps its history.",
+  "c4df0860272cdbb7": "project coordinator enable disable orchestrator agent thread"
 }
