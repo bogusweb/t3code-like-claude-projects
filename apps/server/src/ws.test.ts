@@ -203,6 +203,7 @@ import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as WorkspaceEntries from "./workspace/WorkspaceEntries.ts";
 import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
 import * as ProjectHome from "./project/ProjectHome.ts";
+import * as ProjectCoordinator from "./project/ProjectCoordinator.ts";
 import * as ProjectMemory from "./project/ProjectMemory.ts";
 import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalWrites.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
@@ -1701,6 +1702,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(WorkspaceFolders.WorkspaceFolders)({}),
   Layer.mock(ProjectHome.ProjectHome)({ pathFor: (projectId) => `/project-homes/${projectId}` }),
   Layer.mock(ProjectMemory.ProjectMemory)({}),
+  Layer.mock(ProjectCoordinator.ProjectCoordinator)({}),
   Layer.mock(TaskFolders.TaskFolders)({}),
   Layer.mock(ThreadWorktreeRestore)({}),
   Layer.mock(LayoutCommandApprovalWrites.LayoutCommandApprovalWrites)({}),

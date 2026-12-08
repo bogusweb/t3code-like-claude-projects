@@ -1,5 +1,6 @@
 import type { AgentFeedbackMode } from "@t3tools/contracts";
 
+import { projectCoordinatorInstructions } from "./orchestrationInstructions.ts";
 import type { ProviderAdapterV2RuntimePolicy } from "./ProviderAdapter.ts";
 
 /** None while agent feedback is off, so users who never opt in pay no context for it. */
@@ -71,7 +72,7 @@ export function buildProjectInstructions(
   const project = runtimePolicy.project;
   if (project === undefined) return "";
   const hasInstructions = project.instructions.trim() !== "";
-  return [
+  const block = [
     "<project_context>",
     hasInstructions
       ? "This thread belongs to a T3 Code project. The project instructions below apply to every thread of the project, alongside the repository's own instruction files such as AGENTS.md and CLAUDE.md. If they conflict, name the conflict and ask the user which to follow."
@@ -87,6 +88,8 @@ export function buildProjectInstructions(
       : []),
     "</project_context>",
   ].join("\n");
+  const coordinator = projectCoordinatorInstructions(project).trim();
+  return coordinator === "" ? block : `${block}\n\n${coordinator}`;
 }
 
 /** Splits text into pieces of at most `maxBytes` UTF-8 bytes, never inside a character. */

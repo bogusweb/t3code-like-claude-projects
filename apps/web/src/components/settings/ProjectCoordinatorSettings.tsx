@@ -1,4 +1,5 @@
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
+import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 
@@ -6,6 +7,7 @@ import { getCustomModelOptionsByInstance } from "../../modelSelection";
 import { providerInstanceEntriesFor } from "../../providerInstances";
 import { useEnvironmentProviders, useEnvironments } from "../../state/environments";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
+import { ProjectCoordinatorControls } from "../ProjectCoordinatorControls";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { toastManager } from "../ui/toast";
@@ -74,6 +76,15 @@ export function ProjectCoordinatorSettings() {
 
   return (
     <SettingsSection id="project-coordinator" title={gt`Coordinator`}>
+      <SettingsRow
+        {...searchableSetting("coordinator-enable")}
+        description={gt`Starts a pinned thread that plans work and runs this project's other threads. Disabling unpins it and keeps its history.`}
+        control={
+          <ProjectCoordinatorControls
+            projectRef={target ? scopeProjectRef(target.environmentId, target.projectId) : null}
+          />
+        }
+      />
       <SettingsRow
         serverScoped
         settingKeys={["coordinatorModelSelection"]}
