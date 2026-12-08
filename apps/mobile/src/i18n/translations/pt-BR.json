@@ -13891,5 +13891,11 @@
   "ee904ce2d9eb12e8": "Não foi possível carregar esta imagem.",
   "3b4425712658dc07": "Permita que o T3 Code adicione fotos nos Ajustes.",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente."
+  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
+  "fb00676ce0bd1b9e": "Usar o contexto do projeto",
+  "fd4906f9c8fb89c7": "Ler o contexto do projeto",
+  "c3366b6122c335b4": "Ler uma nota da memória do projeto",
+  "08bb3738eef1a680": "Lembrar uma nota na memória do projeto",
+  "b6bb9010cf5c7495": "Esquecer uma nota da memória do projeto",
+  "9a0d6b3421f71ef0": "Atualizar as instruções do projeto"
 }
