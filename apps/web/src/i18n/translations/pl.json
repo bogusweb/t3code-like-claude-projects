@@ -24735,5 +24735,11 @@
   "c3366b6122c335b4": "Odczytaj notatkę z pamięci projektu",
   "08bb3738eef1a680": "Zapamiętaj notatkę w pamięci projektu",
   "b6bb9010cf5c7495": "Zapomnij notatkę z pamięci projektu",
-  "9a0d6b3421f71ef0": "Zaktualizuj instrukcje projektu"
+  "9a0d6b3421f71ef0": "Zaktualizuj instrukcje projektu",
+  "cd1f7cf62373f0b6": "Włącz koordynatora",
+  "7b0aa21dde485b57": "Otwórz",
+  "6e72b92e66f4b7a5": "Koordynator",
+  "845bdb0aaaeaeeb5": "Przypięty wątek, który planuje pracę i uruchamia pozostałe wątki tego projektu.",
+  "3c93c9bb08f7f53d": "Uruchamia przypięty wątek, który planuje pracę i uruchamia pozostałe wątki tego projektu. Wyłączenie odpina go i zachowuje historię.",
+  "c4df0860272cdbb7": "koordynator projektu włącz wyłącz orkiestrator agent wątek"
 }

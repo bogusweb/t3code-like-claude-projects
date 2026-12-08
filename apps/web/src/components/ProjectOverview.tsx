@@ -41,6 +41,7 @@ import { serverEnvironment } from "../state/server";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { useUiStateStore } from "../uiStateStore";
 import { resolveThreadLastVisitedAt } from "./Sidebar.logic";
+import { ProjectCoordinatorControls } from "./ProjectCoordinatorControls";
 import { ProjectFavicon } from "./ProjectFavicon";
 import { PullRequestGlyph } from "./pullRequest/pullRequestIcons";
 import { RelativeTime } from "./RelativeTime";
@@ -270,8 +271,9 @@ function ProjectOverviewBody(props: { readonly group: SidebarProjectSnapshot }) 
             );
           })}
         </div>
-        {/* Memory and project files (E2) and the coordinator (E3) join as further OverviewPanels. */}
+        {/* Memory and project files (E2) join as further OverviewPanels. */}
         <aside className="flex min-w-0 flex-col gap-6">
+          <CoordinatorPanel group={group} />
           <OpenPullRequestsPanel entries={openPullRequests} />
           <ScheduledTasksPanel group={group} />
         </aside>
@@ -463,6 +465,19 @@ function ScheduledTasksPanel(props: { readonly group: SidebarProjectSnapshot }) 
           ))}
         </ul>
       )}
+    </OverviewPanel>
+  );
+}
+
+function CoordinatorPanel(props: { readonly group: SidebarProjectSnapshot }) {
+  return (
+    <OverviewPanel title={<T>Coordinator</T>}>
+      <div className="flex flex-col items-start gap-2">
+        <p className="text-muted-foreground">
+          <T>A pinned thread that plans work and runs the other threads of this project.</T>
+        </p>
+        <ProjectCoordinatorControls projectRef={props.group.memberProjectRefs[0] ?? null} />
+      </div>
     </OverviewPanel>
   );
 }
