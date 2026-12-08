@@ -24,8 +24,10 @@ export function buildRuntimeInstructions(runtime: {
   readonly reasoningEffort?: string | undefined;
   /** False when the session's system prompt already carries the linking instructions. */
   readonly pullRequestLinking?: boolean;
-  /** Adds the folder list of a multi-folder thread. */
-  readonly runtimePolicy?: Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace"> | undefined;
+  /** Adds the folder list of a multi-folder thread and the project block. */
+  readonly runtimePolicy?:
+    | Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace" | "project">
+    | undefined;
 }): string {
   const harness = toSingleLine(runtime.harness);
   const model = toSingleLine(runtime.model ?? "");
@@ -40,11 +42,52 @@ export function buildRuntimeInstructions(runtime: {
   const feedback = feedbackLine ? `\n${feedbackLine}` : "";
   const workspace =
     runtime.runtimePolicy === undefined ? "" : buildWorkspaceInstructions(runtime.runtimePolicy);
+  const project =
+    runtime.runtimePolicy === undefined ? "" : buildProjectInstructions(runtime.runtimePolicy);
   const linked =
     runtime.pullRequestLinking === false
       ? runtimeInfo
       : `${runtimeInfo}\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`;
-  return [linked + feedback, ...(workspace === "" ? [] : [workspace])].join("\n\n");
+  return [linked + feedback, workspace, project].filter((part) => part !== "").join("\n\n");
+}
+
+// Instruction text is the user's; it must not close the blocks it is quoted in.
+const PROJECT_BLOCK_TAG = /<(\/?)(project_context|project_instructions)/gi;
+
+/** The project's instructions and home. Empty for threads of a project without any. */
+export function buildProjectInstructions(
+  runtimePolicy: Pick<ProviderAdapterV2RuntimePolicy, "project">,
+): string {
+  const project = runtimePolicy.project;
+  if (project === undefined || project.instructions.trim() === "") return "";
+  return [
+    "<project_context>",
+    "This thread belongs to a T3 Code project. The project instructions below apply to every thread of the project, alongside the repository's own instruction files such as AGENTS.md and CLAUDE.md. If they conflict, name the conflict and ask the user which to follow.",
+    `Project home, outside the repository: ${folderPath(project.home)}. Its INSTRUCTIONS.md holds these instructions; change it only when the user asks.`,
+    "<project_instructions>",
+    project.instructions.replaceAll(PROJECT_BLOCK_TAG, "‹$1$2"),
+    "</project_instructions>",
+    "</project_context>",
+  ].join("\n");
+}
+
+/** Splits text into pieces of at most `maxBytes` UTF-8 bytes, never inside a character. */
+export function splitByUtf8Bytes(text: string, maxBytes: number): ReadonlyArray<string> {
+  const pieces: Array<string> = [];
+  let piece = "";
+  let pieceBytes = 0;
+  for (const char of text) {
+    const charBytes = byteLength(char);
+    if (pieceBytes + charBytes > maxBytes && piece !== "") {
+      pieces.push(piece);
+      piece = "";
+      pieceBytes = 0;
+    }
+    piece += char;
+    pieceBytes += charBytes;
+  }
+  if (piece !== "") pieces.push(piece);
+  return pieces;
 }
 
 function toSingleLine(value: string): string {

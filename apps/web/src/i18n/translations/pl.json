@@ -24694,5 +24694,14 @@
   "20904679213884a6": "Wstrzymane",
   "7828f24a4e0f3022": ["Przegląd projektu ", ["project"]],
   "c447a0ffc3df9c54": "Projekt: otwórz przegląd",
-  "4bfa00c26b404a97": "Wątki pogrupowane według tego, co wymaga Twojej uwagi, otwarte pull requesty i zadania cykliczne."
+  "4bfa00c26b404a97": "Wątki pogrupowane według tego, co wymaga Twojej uwagi, otwarte pull requesty i zadania cykliczne.",
+  "a471e52012f00986": "Instrukcje projektu",
+  "e04d8b3958bda58b": "Każdy wątek tego projektu dostaje te instrukcje w następnej turze, obok AGENTS.md i CLAUDE.md repozytorium.",
+  "e16ab9bcf037d0a9": "Nie udało się zapisać instrukcji.",
+  "4ac8688d60544319": ["Nie udało się wczytać instrukcji: ", ["error"]],
+  "39344e7b8645ae30": "Na przykład: twórz gałęzie od develop, pisz commity po polsku, pytaj przed uruchomieniem migracji.",
+  "55d66aadbbbda297": [["count"], " / ", ["limit"], " znaków"],
+  "86e491ba424769d9": ["Zapisane w ", ["path"]],
+  "0e0c43a47615910e": "Plik na dysku jest dłuższy niż limit, więc widać tylko jego początek. Zapis zachowa tylko to, co widać.",
+  "b3339546b8aee814": "instrukcje prompt reguły kontekst agenci claude pamięć dom instructions rules"
 }
