@@ -54,19 +54,37 @@ export function buildRuntimeInstructions(runtime: {
 // Instruction text is the user's; it must not close the blocks it is quoted in.
 const PROJECT_BLOCK_TAG = /<(\/?)(project_context|project_instructions)/gi;
 
-/** The project's instructions and home. Empty for threads of a project without any. */
+// Static, so it can sit in the project block without reloading threads when a note changes.
+const PROJECT_MEMORY_RULES = [
+  'Project memory: notes every thread of the project shares; this thread got their index at its start. Save one with the t3_project_context tool (action memory_save; find it with tool_search if your tools load on demand), or write memory/<slug>.md in the project home as "# Title", "> One sentence: what it covers and when to read it.", then the body. The server keeps memory/MEMORY.md; never edit it.',
+  "- Save, without being asked: decisions and why, corrections from the user, requirements, pitfalls, and how the user wants work done.",
+  "- Never save what the code or git history already shows, nor secrets, tokens or personal data.",
+  "- One note per topic: change the existing note (memory_save with its slug) instead of adding another.",
+  "- When the user asks you to remember or forget something, do it right away. A subagent only reads memory; it reports what to save.",
+  "Reports, analyses and other results that do not belong in the repository go in files/ of the project home.",
+].join("\n");
+
+/** The project's home, memory rules and instructions, for every thread of a project. */
 export function buildProjectInstructions(
   runtimePolicy: Pick<ProviderAdapterV2RuntimePolicy, "project">,
 ): string {
   const project = runtimePolicy.project;
-  if (project === undefined || project.instructions.trim() === "") return "";
+  if (project === undefined) return "";
+  const hasInstructions = project.instructions.trim() !== "";
   return [
     "<project_context>",
-    "This thread belongs to a T3 Code project. The project instructions below apply to every thread of the project, alongside the repository's own instruction files such as AGENTS.md and CLAUDE.md. If they conflict, name the conflict and ask the user which to follow.",
-    `Project home, outside the repository: ${folderPath(project.home)}. Its INSTRUCTIONS.md holds these instructions; change it only when the user asks.`,
-    "<project_instructions>",
-    project.instructions.replaceAll(PROJECT_BLOCK_TAG, "‹$1$2"),
-    "</project_instructions>",
+    hasInstructions
+      ? "This thread belongs to a T3 Code project. The project instructions below apply to every thread of the project, alongside the repository's own instruction files such as AGENTS.md and CLAUDE.md. If they conflict, name the conflict and ask the user which to follow."
+      : "This thread belongs to a T3 Code project.",
+    `Project home, outside the repository: ${folderPath(project.home)}.${hasInstructions ? " Its INSTRUCTIONS.md holds these instructions; change it only when the user asks." : ""}`,
+    PROJECT_MEMORY_RULES,
+    ...(hasInstructions
+      ? [
+          "<project_instructions>",
+          project.instructions.replaceAll(PROJECT_BLOCK_TAG, "‹$1$2"),
+          "</project_instructions>",
+        ]
+      : []),
     "</project_context>",
   ].join("\n");
 }

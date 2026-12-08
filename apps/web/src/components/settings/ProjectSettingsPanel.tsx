@@ -55,6 +55,7 @@ import { ProjectActionsSettings } from "./ProjectActionsSettings";
 import { ProjectCoordinatorSettings } from "./ProjectCoordinatorSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectInstructionsSettings } from "./ProjectInstructionsSettings";
+import { ProjectFilesSettings, ProjectMemorySettings } from "./ProjectMemorySettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
 import { ProjectWorktreeLayoutSettings } from "./ProjectWorktreeLayoutSettings";
 import {
@@ -692,6 +693,8 @@ function ProjectDetail({
           ) : null}
         </SettingsSection>
         <ProjectInstructionsSettings members={group.memberProjects} />
+        <ProjectMemorySettings members={group.memberProjects} />
+        <ProjectFilesSettings members={group.memberProjects} />
         <ProjectDefaultsSettings category="project" />
         <ProjectCoordinatorSettings />
         <ProjectActionsSettings />

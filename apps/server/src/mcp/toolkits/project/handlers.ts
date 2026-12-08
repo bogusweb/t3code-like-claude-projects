@@ -11,6 +11,8 @@ import {
   type Project as ProjectRecord,
   type ServerProvider,
   T3_PROJECT_FILE_NAME,
+  type ProjectContextError,
+  isDelegatedAppThread,
 } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -26,6 +28,8 @@ import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as Claims from "../../../orchestration-v2/AttachmentClaims.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ProjectHome from "../../../project/ProjectHome.ts";
+import * as ProjectMemory from "../../../project/ProjectMemory.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import { mutateProjectWithClone } from "../../../project/ProjectMutation.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
@@ -228,7 +232,103 @@ const withSavedProjectSettingsAfterCreate = withSavedProjectSettings.pipe(
   Effect.orElseSucceed(() => (project: ProjectRecord) => project),
 );
 
+const contextFailure = (error: ProjectContextError) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message: error.detail });
+
+const requiredField = <A>(value: A | undefined, name: string) =>
+  value === undefined
+    ? Effect.fail(
+        new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: `This action needs \`${name}\`.`,
+        }),
+      )
+    : Effect.succeed(value);
+
+/** A project's context belongs to its threads: another project's stays out of reach. */
+const contextProject = Effect.fn("mcp.contextProject")(function* (
+  projectId: ProjectId | undefined,
+) {
+  const context = yield* readCaller();
+  const target = yield* resolveProjectId(context, projectId);
+  if (context.caller !== undefined && context.caller.projectId !== target)
+    return yield* new OrchestratorMcpFailure({
+      code: "capability_denied",
+      message: "A thread reaches only its own project's memory and instructions.",
+    });
+  return { context, projectId: target };
+});
+
 export const layer = McpToolAccess.toLayer(ProjectToolkit, {
+  t3_project_context: McpToolAccess.either(
+    (input) => input.action === "read" || input.action === "memory_read",
+    McpToolAccess.reads((input) =>
+      Effect.gen(function* () {
+        const { projectId } = yield* contextProject(input.projectId);
+        const memory = yield* ProjectMemory.ProjectMemory;
+        if (input.action === "memory_read") {
+          const slug = yield* requiredField(input.slug, "slug");
+          return yield* memory.read(projectId, slug).pipe(Effect.mapError(contextFailure));
+        }
+        const home = yield* ProjectHome.ProjectHome;
+        const instructions = yield* home
+          .readInstructions(projectId)
+          .pipe(Effect.mapError(contextFailure));
+        const memoryIndex = yield* memory
+          .renderIndex(projectId)
+          .pipe(Effect.mapError(contextFailure));
+        return {
+          projectId,
+          home: instructions.home,
+          instructions: instructions.text,
+          instructionsTruncated: instructions.truncated,
+          memoryIndex,
+        };
+      }),
+    ),
+    McpToolAccess.writes((input) =>
+      Effect.gen(function* () {
+        const { context, projectId } = yield* contextProject(input.projectId);
+        const caller = context.caller;
+        if (caller !== undefined && isDelegatedAppThread(caller))
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message:
+              "A subagent only reads the project's memory and instructions. Report what is worth saving to the thread that started you; it decides.",
+          });
+        const memory = yield* ProjectMemory.ProjectMemory;
+        if (input.action === "memory_save") {
+          return yield* memory
+            .save(projectId, {
+              title: yield* requiredField(input.title, "title"),
+              description: input.description ?? "",
+              body: yield* requiredField(input.body, "body"),
+              slug: input.slug,
+            })
+            .pipe(Effect.mapError(contextFailure));
+        }
+        if (input.action === "memory_delete") {
+          const slug = yield* requiredField(input.slug, "slug");
+          const { notes } = yield* memory
+            .remove(projectId, slug)
+            .pipe(Effect.mapError(contextFailure));
+          return { deleted: slug, notes: notes.length };
+        }
+        // Instructions reach every thread of the project, so they take a caller that may edit files.
+        if (
+          context.limits.runtimeMode === "approval-required" ||
+          context.limits.interactionMode !== "default"
+        )
+          return yield* new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: `Changing the project's instructions needs a caller that may edit files; this one runs in ${context.limits.runtimeMode}/${context.limits.interactionMode}. Ask the user to change them in the project's settings.`,
+          });
+        const text = yield* requiredField(input.text, "text");
+        const home = yield* ProjectHome.ProjectHome;
+        return yield* home.writeInstructions(projectId, text).pipe(Effect.mapError(contextFailure));
+      }),
+    ),
+  ),
   t3_thread_launch: McpToolAccess.startsThreads(
     (input) => input,
     (input, { runtimeMode, interactionMode, linkOrigin }) =>

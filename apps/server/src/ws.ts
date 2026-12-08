@@ -262,6 +262,7 @@ import * as PortScanner from "./preview/PortScanner.ts";
 import * as WorkspaceEntries from "./workspace/WorkspaceEntries.ts";
 import * as WorkspaceFolders from "./workspace/WorkspaceFolders.ts";
 import * as ProjectHome from "./project/ProjectHome.ts";
+import * as ProjectMemory from "./project/ProjectMemory.ts";
 import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalWrites.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
 import * as KnownWorkspaces from "./workspace/KnownWorkspaces.ts";
@@ -2134,6 +2135,7 @@ export const layerWsRpc = (
       const workspaceEntries = yield* WorkspaceEntries.WorkspaceEntries;
       const workspaceFolders = yield* WorkspaceFolders.WorkspaceFolders;
       const projectHome = yield* ProjectHome.ProjectHome;
+      const projectMemory = yield* ProjectMemory.ProjectMemory;
       const taskFolders = yield* TaskFolders.TaskFolders;
       const layoutCommandApprovalWrites =
         yield* LayoutCommandApprovalWrites.LayoutCommandApprovalWrites;
@@ -3992,6 +3994,12 @@ export const layerWsRpc = (
           projectHome.readInstructions(input.projectId),
         [WS_METHODS.projectsWriteInstructions]: (input) =>
           projectHome.writeInstructions(input.projectId, input.text),
+        [WS_METHODS.projectsListMemory]: (input) => projectMemory.list(input.projectId),
+        [WS_METHODS.projectsReadMemoryNote]: (input) =>
+          projectMemory.read(input.projectId, input.slug),
+        [WS_METHODS.projectsRemoveMemoryNote]: (input) =>
+          projectMemory.remove(input.projectId, input.slug),
+        [WS_METHODS.projectsListFiles]: (input) => projectHome.listFiles(input.projectId),
         [WS_METHODS.projectsWriteFile]: (input) =>
           workspaceFileSystem.writeFile(input).pipe(
             Effect.mapError(
