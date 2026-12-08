@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 
+import { T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS } from "./orchestrationInstructions.ts";
 import {
   buildRuntimeInstructions,
   PULL_REQUEST_LINKING_INSTRUCTIONS,
@@ -102,6 +103,15 @@ describe("buildRuntimeInstructions", () => {
     assert.isTrue(withoutInstructions.startsWith("<project_context>\n"));
     assert.include(withoutInstructions, "t3_project_context");
     assert.notInclude(withoutInstructions, "<project_instructions>");
+    assert.notInclude(withoutInstructions, "project coordinator");
+    const coordinator = buildRuntimeInstructions({
+      harness: "Claude",
+      runtimePolicy: {
+        ...base,
+        project: { home: "/state/projects/p1", instructions: "", role: "coordinator" },
+      },
+    });
+    assert.isTrue(coordinator.endsWith(T3_CODE_PROJECT_COORDINATOR_INSTRUCTIONS.trim()));
 
     const withProject = buildRuntimeInstructions({
       harness: "Claude",

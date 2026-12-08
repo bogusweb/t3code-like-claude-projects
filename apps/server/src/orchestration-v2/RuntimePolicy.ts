@@ -203,6 +203,16 @@ export const layerFromProjectStore: Layer.Layer<
               ),
             ),
           );
+        const isCoordinator =
+          project !== undefined &&
+          (yield* projects.get(input.thread.projectId).pipe(
+            Effect.map(Option.exists((record) => record.coordinatorThreadId === input.thread.id)),
+            Effect.catch((cause) =>
+              Effect.logWarning("Could not read the project's coordinator.", cause).pipe(
+                Effect.as(false),
+              ),
+            ),
+          ));
         const folders = workspace?.folders ?? [];
         const extraRoots = [
           ...(workspace?.extraRoots ?? []),
@@ -216,7 +226,9 @@ export const layerFromProjectStore: Layer.Layer<
           ...(folders.length === 0 && extraRoots.length === 0
             ? {}
             : { workspace: { folders, extraRoots } }),
-          ...(project === undefined ? {} : { project }),
+          ...(project === undefined
+            ? {}
+            : { project: isCoordinator ? { ...project, role: "coordinator" as const } : project }),
         });
       }),
     });

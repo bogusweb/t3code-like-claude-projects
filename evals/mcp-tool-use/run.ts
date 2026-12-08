@@ -370,6 +370,8 @@ export const McpToolUseCase = Schema.Struct({
     project: Schema.optional(
       Schema.Struct({
         instructions: Schema.String,
+        /** The thread is the project's coordinator: T3 adds the coordinator section. */
+        role: Schema.optional(Schema.Literal("coordinator")),
         /** Notes in the project's memory: T3 gives their index to the thread's first turn. */
         memory: Schema.optional(
           Schema.Array(
@@ -1067,7 +1069,11 @@ const EVAL_PROJECT_HOME = "/home/user/.t3/projects/project-app";
 const withProjectContext = (base: Base, project: McpToolUseCase["setup"]["project"]): Base => {
   if (project === undefined) return base;
   const runtimePolicy = {
-    project: { home: EVAL_PROJECT_HOME, instructions: project.instructions },
+    project: {
+      home: EVAL_PROJECT_HOME,
+      instructions: project.instructions,
+      ...(project.role === undefined ? {} : { role: project.role }),
+    },
   };
   if (base.codex) {
     const entries = Object.entries(buildCodexProjectContext(runtimePolicy) ?? {});
