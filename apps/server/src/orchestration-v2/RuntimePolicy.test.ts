@@ -101,6 +101,7 @@ const layerWorkspaceFoldersTest = Layer.mock(WorkspaceFolders.WorkspaceFolders)(
 const layerWithPolicy = (
   policy?: ManagedPolicySummary,
   layerWorkspaceFolders: Layer.Layer<WorkspaceFolders.WorkspaceFolders> = layerWorkspaceFoldersTest,
+  coordinatorThreadId: ThreadId | null = null,
 ) =>
   RuntimePolicy.layerFromProjectStore.pipe(
     Layer.provide(ServerSettings.layerTest({}, policy)),
@@ -108,8 +109,10 @@ const layerWithPolicy = (
     Layer.provide(
       Layer.mock(ProjectHome.ProjectHome)({
         pathFor: (projectId) => `/project-homes/${projectId}`,
-        runtimeContext: () =>
-          Effect.fail(new ProjectContextError({ operation: "read", detail: "No project home." })),
+        runtimeContext: (projectId) =>
+          coordinatorThreadId === null
+            ? Effect.fail(new ProjectContextError({ operation: "read", detail: "No project home." }))
+            : Effect.succeed({ home: `/project-homes/${projectId}`, instructions: "" }),
       }),
     ),
     Layer.provide(
@@ -138,7 +141,7 @@ const layerWithPolicy = (
             trackedFolders: [],
             pinnedAt: null,
             archivedAt: null,
-            coordinatorThreadId: null,
+            coordinatorThreadId,
             goal: null,
             createdAt: "2026-06-21T00:00:00.000Z",
             updatedAt: "2026-06-21T00:00:00.000Z",
@@ -194,6 +197,29 @@ it.layer(layerTest)("RuntimePolicyV2", (it) => {
       assert.equal(yield* modeFor(grokInstanceId, "auto"), "auto");
       assert.equal(yield* modeFor(grokInstanceId, "full-access"), "full-access");
       assert.equal(yield* modeFor(providerInstanceId, "auto-accept-edits"), "auto-accept-edits");
+    }),
+  );
+});
+
+it.layer(
+  layerWithPolicy(undefined, layerWorkspaceFoldersTest, ThreadId.make("thread:runtime-policy")),
+)("RuntimePolicyV2 for a project coordinator", (it) => {
+  it.effect("marks only the coordinator thread, even without project instructions", () =>
+    Effect.gen(function* () {
+      const policy = yield* RuntimePolicy.RuntimePolicyV2;
+      const now = yield* DateTime.now;
+      const coordinator = yield* policy.resolve({
+        thread: makeThread({ now, worktreePath: null }),
+        modelSelection,
+      });
+      const member = yield* policy.resolve({
+        thread: { ...makeThread({ now, worktreePath: null }), id: ThreadId.make("thread:member") },
+        modelSelection,
+      });
+
+      assert.equal(coordinator.project?.role, "coordinator");
+      assert.isDefined(member.project);
+      assert.isUndefined(member.project?.role);
     }),
   );
 });

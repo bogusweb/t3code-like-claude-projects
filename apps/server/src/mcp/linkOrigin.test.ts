@@ -35,6 +35,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as ProjectHome from "../project/ProjectHome.ts";
+import * as ProjectCoordinator from "../project/ProjectCoordinator.ts";
 import * as ProjectMemory from "../project/ProjectMemory.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -140,6 +141,7 @@ const layerTools = Layer.mergeAll(
       Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
       Layer.mock(ProjectHome.ProjectHome)({ pathFor: (id) => `/project-homes/${id}` }),
       Layer.mock(ProjectMemory.ProjectMemory)({}),
+      Layer.mock(ProjectCoordinator.ProjectCoordinator)({}),
     ),
   ),
   Layer.provide(
