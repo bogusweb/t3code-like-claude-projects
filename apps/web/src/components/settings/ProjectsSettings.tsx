@@ -58,6 +58,25 @@ export function ProjectsSettings() {
         </div>
       ) : null}
       {value.project && projectScope ? (
+        <div className="shrink-0 border-b border-border/60 px-6 py-3">
+          <SettingsRow
+            title={gt`Project overview`}
+            description={gt`Threads grouped by what needs you, open pull requests and scheduled tasks.`}
+            control={
+              <Button
+                size="sm"
+                variant="outline"
+                render={
+                  <Link to="/project-overview/$projectKey" params={{ projectKey: value.project }} />
+                }
+              >
+                <T context="verb, opens a page">Open</T>
+              </Button>
+            }
+          />
+        </div>
+      ) : null}
+      {value.project && projectScope ? (
         <ProjectSettingsPanel
           projectKey={value.project}
           environmentId={value.machine ? EnvironmentId.make(value.machine) : null}

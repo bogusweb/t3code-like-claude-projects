@@ -444,6 +444,10 @@
       "types": "./src/state/shell.ts",
       "default": "./src/state/shell.ts"
     },
+    "./state/project-instructions": {
+      "types": "./src/state/projectInstructions.ts",
+      "default": "./src/state/projectInstructions.ts"
+    },
     "./state/issue-trackers": {
       "types": "./src/state/issueTrackers.ts",
       "default": "./src/state/issueTrackers.ts"
@@ -471,6 +475,10 @@
     "./state/subagentRuntime": {
       "types": "./src/state/subagentRuntime.ts",
       "default": "./src/state/subagentRuntime.ts"
+    },
+    "./state/project-overview": {
+      "types": "./src/state/projectOverview.ts",
+      "default": "./src/state/projectOverview.ts"
     },
     "./state/thread-sort": {
       "types": "./src/state/threadSort.ts",

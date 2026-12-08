@@ -6,11 +6,20 @@ Wzorzec z Claude Projects: panel obok rozmowy z wątkami w 6 grupach (Ready for 
 
 Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `_chat.project-overview.$projectKey.tsx`). Nie da się go przenieść wprost: zależy od funkcji deployments z tego samego PR i od pomocników sidebaru, których na `5860bfc` już nie ma. Bierzemy układ strony, nie kod.
 
+## Stan
+
+E4.1–E4.4 zrobione. Poza tym etapem zostały elementy zależne od innych etapów; dojdą po ich scaleniu:
+
+- panel pamięci i panel plików projektu (E2.4, E2.5),
+- panel koordynatora i cel projektu w nagłówku (E3.1, E3.3).
+
+Punkt rozszerzenia: kolumna paneli w `ProjectOverview.tsx` (kolejne `OverviewPanel` obok PR-ów i zadań cyklicznych).
+
 ## Tickety
 
 ### E4.1 Logika grup
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** czysta funkcja, która przypisuje wątek projektu do jednej z 6 grup.
 - **Zmiany:** nowy `packages/client-runtime/src/state/projectOverview.ts`.
@@ -25,7 +34,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.2 Strona Overview w web
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** strona projektu z grupami wątków i panelami kontekstu.
 - **Zmiany:** nowa trasa `apps/web/src/routes/_chat.project-overview.$projectKey.tsx`; nowy `apps/web/src/components/ProjectOverview.tsx` na `WorkspacePageContainer` i `WorkspacePageHeader`.
@@ -44,7 +53,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.3 Wejścia i powierzchnie
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** do Overview da się dojść z każdego miejsca, z którego użytkownik zaczyna.
 - **Zmiany:** wiersz projektu w sidebarze, `CommandPalette.tsx`, skrót klawiszowy, link z ustawień projektu.
@@ -58,7 +67,7 @@ Wzór kodu: `ProjectDashboard.tsx` z upstreamowego PR #46167 (596 linii, trasa `
 
 ### E4.4 Tłumaczenia i dokumentacja użytkownika
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** tekst UI przetłumaczony, funkcja opisana.
 - **Kroki:**

@@ -8,7 +8,7 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
 
 ### E0.1 Środowisko dev
 
-- [ ] Status
+- [x] Status
 
 - **Cel:** uruchomić serwer i web z brancha `t3code-projects` na odizolowanym stanie.
 - **Kroki:**
@@ -18,6 +18,7 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
   4. Dodaj remote `upstream` wskazujący na `pingdotgg/t3code`.
 - **Akceptacja:** wątek na `Replay (dev)` kończy turę; `vp run check:changed` przechodzi na czystym branchu.
 - **Szacunek:** 0,5 dnia.
+- **Wynik (2026-12-07):** serwer i web z `t3code-projects` działają na odizolowanym `T3CODE_HOME`, nie na `~/.t3/userdata`. Wątek na `Replay (dev)` kończy turę. Prawdziwe Claude i Codex nie zostały włączone, bo środowisko nie ma subskrypcji ani kluczy; kroki wymagające tych providerów w E0.2–E0.5 są oznaczone jako niezweryfikowane. W sandboksie `vp typecheck` pada na braku `FSPY_PAYLOAD` (runner `vp`), więc typecheck uruchamiano bezpośrednio przez `effect-tsgo tsrs --noEmit` w każdym pakiecie.
 
 ### E0.2 Koszt przeładowania wątku po zmianie `runtimePolicy`
 
@@ -31,6 +32,7 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
   3. Zapisz: czy sesja wznawia się bez utraty historii, ile trwa pierwsza tura po zmianie, czy przepada cache promptu.
 - **Decyzja:** jeśli wznowienie jest czyste, zostaje D4. Jeśli gubi kontekst albo jest wyraźnie wolne, przechodzimy na migawkę instrukcji zapisaną przy wątku.
 - **Szacunek:** 0,5 dnia.
+- **Wynik (częściowy):** `providerThreadLoadKey` serializuje całe `runtimePolicy`, więc zmiana instrukcji przeładowuje wątek u providera przy następnej turze (`resumeThread`). Na `Replay (dev)` tura po zmianie `INSTRUCTIONS.md` przechodzi i dostaje nowy blok. **Niezweryfikowane:** czas pierwszej tury, zachowanie historii i cache promptu u Claude i Codex (brak subskrypcji). Zostaje D4; potwierdzić na prawdziwych providerach przed E5.
 
 ### E0.3 Dostęp do domu projektu u każdego providera
 
@@ -42,6 +44,7 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
 - **Wynik:** tabela provider × odczyt × zapis × czy pyta o zgodę.
 - **Decyzja:** providery bez zapisu korzystają wyłącznie z `t3_project_context`. Jeśli brakuje też odczytu, indeks i notatki muszą iść przez narzędzie.
 - **Szacunek:** 0,5 dnia.
+- **Wynik (częściowy):** dom projektu trafia do `workspace.extraRoots` każdego wątku projektu, więc adaptery obsługujące `extraRoots` dostają go tym samym mechanizmem co dodatkowe foldery. `provider-pi` nie obsługuje `extraRoots`, ale treść instrukcji dostaje w bloku przez plik sesji. **Niezweryfikowane:** tabela odczyt × zapis × zgoda na prawdziwych providerach; do zrobienia przed E2.
 
 ### E0.4 Jak podać indeks pamięci na starcie wątku
 
@@ -55,6 +58,7 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
   3. Porównaj oba warianty na 5 próbach: czy agent faktycznie korzysta z notatki.
 - **Decyzja:** wybór mechanizmu dla D7.
 - **Szacunek:** 0,5 dnia.
+- **Wynik:** nie rozpoczęte. Dotyczy pamięci (E2) i wymaga prób na prawdziwym modelu; D7 czeka.
 
 ### E0.5 Limit kontekstu Codexa
 
@@ -65,3 +69,4 @@ Wynik każdego ticketu zapisz jako krótką notatkę pod ticketem w tym pliku, a
 - **Kroki:** wyślij 5 wpisów po 3600 B z unikalnymi znacznikami i zapytaj model o każdy.
 - **Decyzja:** jeśli limit łączny istnieje, Codex dostaje początek instrukcji i polecenie doczytania reszty z `INSTRUCTIONS.md`.
 - **Szacunek:** razem z E0.2.
+- **Wynik (częściowy):** E1.4 dzieli instrukcje na wpisy `t3_project_instructions_NN` po maks. 3600 B (test w `CodexDeveloperInstructions.test.ts`), a blok podaje ścieżkę `INSTRUCTIONS.md` do doczytania całości. **Niezweryfikowane:** czy Codex ma limit łączny (brak subskrypcji).

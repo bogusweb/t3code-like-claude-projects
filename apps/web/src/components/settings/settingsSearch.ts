@@ -1458,6 +1458,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("project coordinator orchestrator agent provider reasoning effort")],
   },
   {
+    id: "project-instructions",
+    title: msg("Project instructions"),
+    to: "/settings/projects",
+    searchTerms: [msg("instructions prompt rules context agents claude memory home")],
+  },
+  {
     id: "project-repositories",
     title: msg("Repositories"),
     to: "/settings/projects",
